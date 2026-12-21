@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareerPath AI</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#f4f6fb);--card:var(--tg-theme-secondary-bg-color,#fff);--tx:var(--tg-theme-text-color,#14181f);--mut:var(--tg-theme-hint-color,#6b7280);--ac:var(--tg-theme-button-color,#2563eb);--act:var(--tg-theme-button-text-color,#fff)}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:520px;margin:auto;padding:16px}h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 3px #0001}
+.mut{color:var(--mut);font-size:13px}.row{display:flex;justify-content:space-between;align-items:center}
+input[type=range]{width:100%;accent-color:var(--ac)}button{width:100%;padding:13px;border:0;border-radius:12px;background:var(--ac);color:var(--act);font-size:16px;font-weight:600;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border-radius:10px;border:1px solid #8883;background:transparent;color:var(--tx);font-weight:400;font-size:14px}
+.opt.sel{border-color:var(--ac);background:#2563eb14}.res{border-left:4px solid var(--ac);padding:8px 12px;margin:8px 0}
+.bar{height:8px;border-radius:4px;background:#8882;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+pre{white-space:pre-wrap;font:inherit;margin:0}.hide{display:none}a{color:var(--ac)}
+</style>
+</head>
+<body>
+<main>
+<h1>🧭 CareerPath AI</h1>
+<div class="mut">Ko'nikmalaringizni baholang, 3 ta mini-kvestni yeching va sizga mos kasblarni bilib oling.</div>
+
+<div class="card"><h2>1. O'zingizni baholang (0-10)</h2><div id="sliders"></div>
+<label class="mut">Semestr: <select id="sem"></select></label></div>
+
+<div class="card"><h2>2. Mini-kvestlar</h2><div id="quests"></div></div>
+
+<button id="go">Natijani ko'rish</button>
+
+<div id="out" class="hide">
+ <div class="card"><h2>Ko'nikmalar xaritasi</h2><canvas id="radar"></canvas></div>
+ <div class="card"><h2>Sizga mos kasblar</h2><div id="results"></div><div class="mut" id="note"></div></div>
+ <div class="card"><h2>Yo'l xaritasi</h2><pre id="roadmap"></pre></div>
+</div>
+<div id="hist" class="card hide"><h2>Semestrlar bo'yicha o'sish</h2><canvas id="line"></canvas></div>
+<p class="mut">Ma'lumotlaringiz faqat tavsiya uchun ishlatiladi va uchinchi shaxslarga berilmaydi.</p>
+</main>
+<script>
+const DIM=["Matematika","Dasturlash","Mantiq","Dizayn","Biznes"];
+const QUESTS=[
+ {q:"2, 6, 12, 20, 30, ... keyingi son?",o:["40","42","36"],a:1,d:[0,2]},
+ {q:"Kod: x=3; for i in range(3): x=x*2. x nechaga teng?",o:["9","24","18"],a:1,d:[1]},
+ {q:"Yangi ilova logotipi uchun eng muhim narsa?",o:["Ko'p rang va effekt","Soddalik va eslab qolish","Katta matn"],a:1,d:[3]},
+ {q:"Choyxona daromadi kamaydi. Birinchi qadam?",o:["Narxni darhol oshirish","Mijozlar nima uchun kelmayotganini so'rash","Yopish"],a:1,d:[4]}
+];
+const tg=window.Telegram&&Telegram.WebApp;tg&&tg.ready();tg&&tg.expand();
+let token=localStorage.getItem("cp_token"),radar,line;
+const $=id=>document.getElementById(id);
+const api=(url,body)=>fetch("/api/"+url,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",...(token?{Authorization:"Token "+token}:{})},body:body&&JSON.stringify(body)}).then(async r=>{const j=await r.json();if(!r.ok)throw j;return j});
+$("sliders").innerHTML=DIM.map((d,i)=>`<div class="row"><span>${d}</span><b id="v${i}">5</b></div><input type="range" min="0" max="10" value="5" id="s${i}" oninput="v${i}.textContent=this.value">`).join("");
+$("sem").innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join("");
+const ans={};
+$("quests").innerHTML=QUESTS.map((q,i)=>`<p><b>${i+1}.</b> ${q.q}</p>`+q.o.map((o,j)=>`<button class="opt" data-q="${i}" data-j="${j}">${o}</button>`).join("")).join("");
+$("quests").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;ans[b.dataset.q]=+b.dataset.j;document.querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach(x=>x.classList.toggle("sel",x===b))};
+function vector(){const v=DIM.map((_,i)=>+$("s"+i).value);QUESTS.forEach((q,i)=>{if(ans[i]===undefined)return;q.d.forEach(d=>v[d]=Math.max(0,Math.min(10,v[d]+(ans[i]===q.a?1:-1))))});return v}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("go").onclick=async()=>{
+ $("go").disabled=true;$("go").textContent="Hisoblanmoqda...";
+ try{
+  const r=await api("predict/",{vector:vector(),semester:+$("sem").value});
+  $("out").classList.remove("hide");
+  radar&&radar.destroy();
+  radar=new Chart($("radar"),{type:"radar",data:{labels:DIM,datasets:[{label:"Siz",data:r.vector,fill:true},{label:r.results[0].title,data:r.results[0].ideal_vector,fill:true}]},options:{scales:{r:{min:0,max:10,ticks:{stepSize:2}}}}});
+  $("results").innerHTML=r.results.map(p=>`<div class="res"><div class="row"><b>${esc(p.title)}</b><b>${p.match_percentage}%</b></div><div class="bar"><i style="width:${p.match_percentage}%"></i></div><div class="mut">${esc(p.category)} · ${esc(p.salary_range)}</div><div>${esc(p.description)}</div>${p.gap.some(g=>g>0)?`<div class="mut">Yetishmaydi: ${p.gap.map((g,i)=>g>0?DIM[i]+" +"+g:"").filter(Boolean).join(", ")}</div>`:""}</div>`).join("");
+  $("note").textContent=r.note;$("roadmap").textContent=r.roadmap;
+  $("out").scrollIntoView({behavior:"smooth"});loadHistory();
+ }catch(e){alert(e.detail||Object.values(e).flat().join(" ")||"Xatolik")}
+ $("go").disabled=false;$("go").textContent="Natijani ko'rish";
+};
+async function loadHistory(){
+ if(!token)return;
+ try{const recs=await api("records/");if(recs.length<2)return;$("hist").classList.remove("hide");line&&line.destroy();
+  line=new Chart($("line"),{type:"line",data:{labels:recs.map(r=>r.semester+"-sem"),datasets:DIM.map((d,i)=>({label:d,data:recs.map(r=>r.vector[i]),tension:.3}))},options:{scales:{y:{min:0,max:10}}}});
+ }catch(e){}
+}
+(async()=>{if(tg&&tg.initData){try{token=(await api("auth/telegram/",{init_data:tg.initData})).token;localStorage.setItem("cp_token",token)}catch(e){}}loadHistory()})();
+</script>
+</body>
+</html>

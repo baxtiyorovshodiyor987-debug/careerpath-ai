@@ -1,0 +1,22 @@
+[
+ ["AI/ML muhandisi", "IT", [9,9,10,2,4], "Sun'iy intellekt modellarini yaratadi va joriy qiladi.", "15-40 mln"],
+ ["Backend dasturchi", "IT", [6,10,8,2,3], "Server, API va ma'lumotlar bazasi bilan ishlaydi (Python, Go, Java).", "8-30 mln"],
+ ["Frontend dasturchi", "IT", [4,9,6,7,3], "Veb-sayt va ilovalar interfeysini quradi (React, Vue).", "7-25 mln"],
+ ["Mobil dasturchi", "IT", [5,9,7,6,3], "Android/iOS ilovalar yaratadi (Flutter, Kotlin, Swift).", "8-28 mln"],
+ ["Data analitik", "IT", [9,6,8,3,6], "Ma'lumotlardan biznes xulosalar chiqaradi (SQL, Python, BI).", "7-20 mln"],
+ ["Kiberxavfsizlik mutaxassisi", "IT", [6,8,10,1,3], "Tizimlarni hujumlardan himoya qiladi, pentest o'tkazadi.", "10-30 mln"],
+ ["DevOps muhandisi", "IT", [5,8,8,1,3], "Serverlar, CI/CD va bulut infratuzilmasini boshqaradi.", "12-35 mln"],
+ ["UI/UX dizayner", "Dizayn", [3,4,6,10,5], "Foydalanuvchiga qulay ilova va sayt dizaynini yaratadi (Figma).", "6-20 mln"],
+ ["Grafik va SMM dizayner", "Dizayn", [2,2,4,10,6], "Brend, reklama va ijtimoiy tarmoq vizuallarini tayyorlaydi.", "4-12 mln"],
+ ["Raqamli marketolog", "Biznes", [4,3,6,6,9], "Target, SMM va kontent orqali mijoz jalb qiladi.", "5-18 mln"],
+ ["Mahsulot menejeri", "Biznes", [5,5,8,6,9], "IT mahsulot strategiyasi va jamoani boshqaradi.", "12-35 mln"],
+ ["Moliyaviy tahlilchi", "Moliya", [9,4,8,2,8], "Bank va kompaniyalarda moliyaviy model va hisobot tuzadi.", "7-22 mln"],
+ ["Buxgalter-auditor", "Moliya", [8,3,7,1,7], "Hisob, soliq va audit (1C, IFRS).", "5-15 mln"],
+ ["Tadbirkor (startap asoschisi)", "Biznes", [5,4,7,5,10], "O'z biznesini quradi va boshqaradi.", "cheklanmagan"],
+ ["Logistika menejeri", "Biznes", [6,3,7,2,8], "Yuk tashish, ombor va ta'minot zanjirini boshqaradi.", "6-15 mln"],
+ ["Qurilish muhandisi", "Muhandislik", [8,3,8,6,4], "Bino va inshootlarni loyihalaydi (AutoCAD, Revit).", "6-18 mln"],
+ ["Energetika muhandisi", "Muhandislik", [9,4,8,2,3], "Elektr va quyosh energetikasi tizimlarini loyihalaydi.", "7-20 mln"],
+ ["Shifokor", "Tibbiyot", [7,2,8,2,4], "Tashxis qo'yadi va davolaydi. Biologiya/kimyo kuchli bo'lishi kerak.", "5-25 mln"],
+ ["STEM o'qituvchi", "Ta'lim", [7,6,7,4,5], "Matematika, informatika yoki fizika o'qitadi, o'quv markazlarida ham.", "4-12 mln"],
+ ["Turizm menejeri", "Biznes", [2,2,5,6,9], "Turlar, mehmonxona va xorijiy mijozlar bilan ishlaydi.", "4-12 mln"]
+]
