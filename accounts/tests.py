@@ -35,3 +35,12 @@ class TelegramAuthTests(TestCase):
         c.post("/api/auth/register/", {"username": "ali", "password": "parol12345"}, format="json")
         self.assertIn("token", c.post("/api/auth/login/", {"username": "ali", "password": "parol12345"}, format="json").data)
         self.assertEqual(c.post("/api/auth/login/", {"username": "ali", "password": "x"}, format="json").status_code, 400)
+
+
+class GuestTests(TestCase):
+    def test_guest_and_consent_toggle(self):
+        c = APIClient()
+        t = c.post("/api/auth/guest/", {"full_name": "Ali"}, format="json").data["token"]
+        c.credentials(HTTP_AUTHORIZATION="Token " + t)
+        self.assertFalse(c.get("/api/users/me/").data["visible_to_companies"])
+        self.assertTrue(c.patch("/api/users/me/", {"visible_to_companies": True}, format="json").data["visible_to_companies"])

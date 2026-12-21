@@ -5,79 +5,194 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CareerPath AI</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<meta name="claude:search" content="CareerPath AI: o'yin uslubidagi kasblar xaritasi, markazda foydalanuvchi, kasblar ehtimolga qarab yaqin yoki uzoqda turadi. Kasb kartasida daromad, o'rganish vaqti, reyting va kompaniya e'lonlari bor. IQ testi, qiziqish kartalari, ilovalardan foydalanish vaqti, sport gadjeti va baholardan 8 o'lchovli profil, kasb sohalari ehtimoli, reyting va o'rganish rejasi chiqadi. Telegram Mini App uslubidagi karyera xaritasi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:var(--tg-theme-bg-color,#f4f6fb);--card:var(--tg-theme-secondary-bg-color,#fff);--tx:var(--tg-theme-text-color,#14181f);--mut:var(--tg-theme-hint-color,#6b7280);--ac:var(--tg-theme-button-color,#2563eb);--act:var(--tg-theme-button-text-color,#fff)}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
-main{max-width:520px;margin:auto;padding:16px}h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 10px}
-.card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 3px #0001}
-.mut{color:var(--mut);font-size:13px}.row{display:flex;justify-content:space-between;align-items:center}
-input[type=range]{width:100%;accent-color:var(--ac)}button{width:100%;padding:13px;border:0;border-radius:12px;background:var(--ac);color:var(--act);font-size:16px;font-weight:600;cursor:pointer}
-.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border-radius:10px;border:1px solid #8883;background:transparent;color:var(--tx);font-weight:400;font-size:14px}
-.opt.sel{border-color:var(--ac);background:#2563eb14}.res{border-left:4px solid var(--ac);padding:8px 12px;margin:8px 0}
-.bar{height:8px;border-radius:4px;background:#8882;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
-pre{white-space:pre-wrap;font:inherit;margin:0}.hide{display:none}a{color:var(--ac)}
+:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#070f26);--pan:light-dark(#fff,#0f1c3f);--ink:light-dark(#0b1f4b,#e8ecf7);--mut:light-dark(#55607a,#9aa6c4);--line:light-dark(#d9deea,#22305a);--band:#0b1f4b;--ac:#e0115f;--ok:#14a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:24px;margin-bottom:12px}h3{font-size:18px}
+.w{max-width:1240px;margin:auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:20px 0 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.top b{font:900 22px "Red Hat Display",sans-serif}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #ffffff55;background:transparent;color:#fff;font-weight:500}
+.chip:hover,.chip.on{background:#fff;color:var(--band)}
+.hub{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:960px){.hub{grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,4fr)}}
+.me{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.ring{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ac) calc(var(--p)*1%),#ffffff22 0)}
+.ring div{width:112px;height:112px;border-radius:50%;background:var(--band);display:grid;place-items:center;font:900 40px "Red Hat Display",sans-serif}
+#name{background:transparent;border:0;border-bottom:1px dashed #ffffff66;color:#fff;font:700 24px "Red Hat Display",sans-serif;text-align:center;width:220px;padding:4px}
+.lv{color:#c9d2ea;font-size:15px}.xp{width:220px;height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}.xp i{display:block;height:100%;background:#fff}
+#radar{width:100%;height:auto;display:block;max-width:560px;margin:auto}
+.fields .f{margin:8px 0}.fields .r{display:flex;justify-content:space-between;gap:8px;font-weight:500}
+.fb{height:12px;border-radius:6px;background:#ffffff1f;overflow:hidden;margin-top:4px}.fb i{display:block;height:100%;background:#7f9be8}.f:first-child .fb i{background:var(--ac)}
+.hint{color:#c9d2ea;font-size:14px;margin-top:10px}
+.next{background:var(--ac);color:#fff}.next .w{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:14px}
+.next button{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:#fff;color:var(--ac);font-weight:700}
+main{padding:24px 0}
+.src{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin-bottom:16px}
+.s{background:var(--pan);border:2px solid transparent;border-radius:14px;padding:14px;text-align:left;color:var(--ink);min-height:110px}
+.s.on{border-color:var(--ac)}.s .st{font-size:13px;color:var(--mut);margin-top:6px}.s.done .st{color:var(--ok);font-weight:700}
+.pan{background:var(--pan);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.mut{color:var(--mut);font-size:14px}
+.opt{display:inline-flex;align-items:center;min-height:44px;margin:4px 6px 4px 0;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:#14a05a1f}.opt.bad{border-color:var(--ac);background:#e0115f14}.opt.like{border-color:var(--ok);background:#14a05a1f}.opt.no{opacity:.45;text-decoration:line-through}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+input[type=range]{width:100%;accent-color:var(--ac);height:32px}
+.cta{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--band);color:#fff;font-weight:700;margin-top:10px}
+:root[data-theme=dark] .cta{background:#3d5fc4}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cta{background:#3d5fc4}}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.job{padding:12px 0;border-top:1px solid var(--line)}.job:first-of-type{border-top:0}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:6px;background:#e0115f18;color:var(--ac);margin:2px 4px 2px 0;font-weight:500}
+.pct{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.pct .bar{margin:0}.pct .bar i{background:#3d5fc4}
+.iq{font:900 44px "Red Hat Display",sans-serif;color:var(--ac)}
+ol{padding-left:20px;margin:0}ol li{margin:8px 0}
+@media(prefers-reduced-motion:no-preference){.fb i,.bar i,.xp i{transition:width .5s}}
+.hub3{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}@media(min-width:980px){.hub3{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.me3{display:flex;gap:16px;align-items:center;margin-bottom:8px}.me3 .ring{width:84px;height:84px;flex:none}.me3 .ring div{width:70px;height:70px;font-size:28px}.me3 #name{text-align:left;width:100%;max-width:280px}.me3 .xp{width:100%;max-width:280px;margin:6px 0}
+#map{width:100%;height:auto;display:block;touch-action:manipulation}#map .n{cursor:pointer}#map .n:focus{outline:none}#map .n:focus circle.b,#map .n.sel circle.b{stroke:#fff;stroke-width:4}
+@media(prefers-reduced-motion:no-preference){#map .pulse{animation:pu 2.4s infinite}@keyframes pu{0%{r:46;opacity:.6}100%{r:80;opacity:0}}#map .n{transition:transform .6s}}
+.card{background:#fff;color:#0b1f4b;border-radius:18px;padding:18px;align-self:start}
+:root[data-theme=dark] .card{background:#0f1c3f;color:#e8ecf7}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .card{background:#0f1c3f;color:#e8ecf7}}
+.card .pic{border-radius:14px;display:block;width:100%;height:150px}.card h2{font-size:28px;margin:12px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.stats div{background:#8881;border-radius:10px;padding:8px}.stats b{display:block;font:900 22px "Red Hat Display",sans-serif}.stats span{font-size:13px;color:var(--mut)}
+.lg{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:700;font-size:13px;color:#fff}
+.lb{margin:6px 0;padding:0;list-style:none}.lb li{display:flex;justify-content:space-between;padding:4px 8px;border-radius:8px;font-size:15px}.lb li.me{background:#e0115f1f;font-weight:700}
+#offer .of{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--pan);border:2px solid var(--ac);border-radius:14px;padding:14px 18px;margin-bottom:16px}
+#offer .of div{flex:1 1 260px}#offer button{min-height:44px;padding:0 16px;border-radius:12px;border:0;font-weight:700}
 </style>
 </head>
 <body>
-<main>
-<h1>🧭 CareerPath AI</h1>
-<div class="mut">Ko'nikmalaringizni baholang, 3 ta mini-kvestni yeching va sizga mos kasblarni bilib oling.</div>
-
-<div class="card"><h2>1. O'zingizni baholang (0-10)</h2><div id="sliders"></div>
-<label class="mut">Semestr: <select id="sem"></select></label></div>
-
-<div class="card"><h2>2. Mini-kvestlar</h2><div id="quests"></div></div>
-
-<button id="go">Natijani ko'rish</button>
-
-<div id="out" class="hide">
- <div class="card"><h2>Ko'nikmalar xaritasi</h2><canvas id="radar"></canvas></div>
- <div class="card"><h2>Sizga mos kasblar</h2><div id="results"></div><div class="mut" id="note"></div></div>
- <div class="card"><h2>Yo'l xaritasi</h2><pre id="roadmap"></pre></div>
-</div>
-<div id="hist" class="card hide"><h2>Semestrlar bo'yicha o'sish</h2><canvas id="line"></canvas></div>
-<p class="mut">Ma'lumotlaringiz faqat tavsiya uchun ishlatiladi va uchinchi shaxslarga berilmaydi.</p>
-</main>
-<script>
-const DIM=["Matematika","Dasturlash","Mantiq","Dizayn","Biznes"];
-const QUESTS=[
- {q:"2, 6, 12, 20, 30, ... keyingi son?",o:["40","42","36"],a:1,d:[0,2]},
- {q:"Kod: x=3; for i in range(3): x=x*2. x nechaga teng?",o:["9","24","18"],a:1,d:[1]},
- {q:"Yangi ilova logotipi uchun eng muhim narsa?",o:["Ko'p rang va effekt","Soddalik va eslab qolish","Katta matn"],a:1,d:[3]},
- {q:"Choyxona daromadi kamaydi. Birinchi qadam?",o:["Narxni darhol oshirish","Mijozlar nima uchun kelmayotganini so'rash","Yopish"],a:1,d:[4]}
-];
+<header><div class="w">
+ <div class="top"><b>CareerPath AI</b><div class="chips" id="demo"></div></div>
+ <div class="hub3">
+  <div>
+   <div class="me3">
+    <div class="ring" id="ring" style="--p:10"><div id="ini">?</div></div>
+    <div><input id="name" value="Mening profilim" aria-label="Ism"><div class="lv" id="lv"></div><div class="xp"><i id="xp"></i></div><div class="lv">Profil aniqligi: <b id="acc">10%</b>. Ma'lumot qo'shsangiz uzoqdagi tuman tarqaladi.</div></div>
+   </div>
+   <svg id="map" viewBox="0 0 700 700" role="img" aria-label="Kasblar xaritasi, markazda siz"></svg>
+  </div>
+  <aside class="card" id="card" aria-live="polite"></aside>
+ </div>
+</div></header>
+<div class="next"><div class="w"><span id="nextTxt"></span><button id="nextBtn">Boshlash</button></div></div>
+<main class="w">
+ <div id="offer"></div>
+ <h2>Ma'lumot manbalari</h2>
+ <p class="mut">Har bir manba faqat sizning roziligingiz bilan ishlatiladi. Faqat hisoblangan ballar saqlanadi, istalgan manbani o'chirishingiz mumkin.</p>
+ <div class="src" id="src"></div>
+ <div class="pan" id="panel"></div>
+ <div class="grid2">
+  <section class="pan"><h2>Sizga mos kasblar</h2><div id="jobs"></div></section>
+  <section class="pan"><h2>Reyting va qobiliyat</h2>
+   <div class="row"><div><div class="mut">Taxminiy IQ darajasi</div><div class="iq" id="iq">?</div></div><div class="mut" id="iqn" style="max-width:22ch;text-align:right"></div></div>
+   <div id="pct" style="margin-top:10px"></div>
+   <p class="mut">Profilingiz 8 o'lchovda, 0-10 ball.</p></section>
+ </div>
+ <section class="pan"><h2 id="planT">O'rganish rejasi</h2><pre id="plan" style="white-space:pre-wrap;font:inherit;margin:0"></pre></section>
+</main><script>
+{
+const CATS=["IT","Dizayn","Media","Biznes","Sport","Tibbiyot","Ta'lim","Moliya","Muhandislik"];
+const COL={"IT":"#3d5fc4","Dizayn":"#c43da4","Media":"#e07a11","Biznes":"#d4a017","Sport":"#14a05a","Tibbiyot":"#e0115f","Ta'lim":"#0e9aa7","Moliya":"#6b4fd8","Muhandislik":"#7a6a55"};
+const ACC={"IT":'<rect x="-9" y="2" width="18" height="10" rx="1.5" fill="#cfe0ff"/><rect x="-11" y="12" width="22" height="2" fill="#cfe0ff"/>',"Dizayn":'<rect x="5" y="-4" width="3" height="16" rx="1" fill="#ffd34d" transform="rotate(25 6 4)"/><circle cx="-6" cy="8" r="4" fill="#fff"/>',"Media":'<rect x="-9" y="2" width="14" height="10" rx="2" fill="#222"/><circle cx="-2" cy="7" r="3" fill="#9cf"/><path d="M5 4l6-3v12l-6-3z" fill="#222"/>',"Biznes":'<rect x="-8" y="4" width="16" height="11" rx="2" fill="#5a3b1a"/><rect x="-3" y="1" width="6" height="4" rx="1" fill="none" stroke="#5a3b1a" stroke-width="1.5"/>',"Sport":'<circle cx="7" cy="9" r="6" fill="#fff"/><path d="M1 9h12M7 3v12" stroke="#14a05a" stroke-width="1"/>',"Tibbiyot":'<path d="M-6 -2q0 10 6 10t6-10" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="5" y="4" width="8" height="8" rx="1" fill="#fff"/><path d="M9 5.5v5M6.5 8h5" stroke="#e0115f" stroke-width="1.6"/>',"Ta'lim":'<path d="M-10 4l10-3 10 3v10l-10-3-10 3z" fill="#fff"/><path d="M0 1v10" stroke="#0e9aa7"/>',"Moliya":'<rect x="-8" y="8" width="4" height="6" fill="#fff"/><rect x="-2" y="4" width="4" height="10" fill="#fff"/><rect x="4" y="0" width="4" height="14" fill="#fff"/>',"Muhandislik":'<path d="M-9 -9q9-10 18 0z" fill="#ffd34d"/><rect x="-10" y="-10" width="20" height="2.5" rx="1" fill="#ffd34d"/>'};
+const LIGC={Olmos:"#3db8e0",Oltin:"#d4a017",Kumush:"#8a94a6",Bronza:"#b0703a"};
+const DEMO={"Aziz, IT":"demo_it","Madina, tibbiyot":"demo_med","Jasur, sport":"demo_biz"};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fig=c=>`<circle cy="-6" r="6" fill="#f2c9a0"/><path d="M-11 16q0-14 11-14t11 14z" fill="${COL[c]||"#888"}"/>${ACC[c]||""}`;
+const fmt=x=>x>=1?x.toFixed(0)+"%":x>=.1?x.toFixed(1)+"%":"<0.1%";
 const tg=window.Telegram&&Telegram.WebApp;tg&&tg.ready();tg&&tg.expand();
-let token=localStorage.getItem("cp_token"),radar,line;
-const $=id=>document.getElementById(id);
-const api=(url,body)=>fetch("/api/"+url,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",...(token?{Authorization:"Token "+token}:{})},body:body&&JSON.stringify(body)}).then(async r=>{const j=await r.json();if(!r.ok)throw j;return j});
-$("sliders").innerHTML=DIM.map((d,i)=>`<div class="row"><span>${d}</span><b id="v${i}">5</b></div><input type="range" min="0" max="10" value="5" id="s${i}" oninput="v${i}.textContent=this.value">`).join("");
-$("sem").innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join("");
-const ans={};
-$("quests").innerHTML=QUESTS.map((q,i)=>`<p><b>${i+1}.</b> ${q.q}</p>`+q.o.map((o,j)=>`<button class="opt" data-q="${i}" data-j="${j}">${o}</button>`).join("")).join("");
-$("quests").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;ans[b.dataset.q]=+b.dataset.j;document.querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach(x=>x.classList.toggle("sel",x===b))};
-function vector(){const v=DIM.map((_,i)=>+$("s"+i).value);QUESTS.forEach((q,i)=>{if(ans[i]===undefined)return;q.d.forEach(d=>v[d]=Math.max(0,Math.min(10,v[d]+(ans[i]===q.a?1:-1))))});return v}
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("go").onclick=async()=>{
- $("go").disabled=true;$("go").textContent="Hisoblanmoqda...";
- try{
-  const r=await api("predict/",{vector:vector(),semester:+$("sem").value});
-  $("out").classList.remove("hide");
-  radar&&radar.destroy();
-  radar=new Chart($("radar"),{type:"radar",data:{labels:DIM,datasets:[{label:"Siz",data:r.vector,fill:true},{label:r.results[0].title,data:r.results[0].ideal_vector,fill:true}]},options:{scales:{r:{min:0,max:10,ticks:{stepSize:2}}}}});
-  $("results").innerHTML=r.results.map(p=>`<div class="res"><div class="row"><b>${esc(p.title)}</b><b>${p.match_percentage}%</b></div><div class="bar"><i style="width:${p.match_percentage}%"></i></div><div class="mut">${esc(p.category)} · ${esc(p.salary_range)}</div><div>${esc(p.description)}</div>${p.gap.some(g=>g>0)?`<div class="mut">Yetishmaydi: ${p.gap.map((g,i)=>g>0?DIM[i]+" +"+g:"").filter(Boolean).join(", ")}</div>`:""}</div>`).join("");
-  $("note").textContent=r.note;$("roadmap").textContent=r.roadmap;
-  $("out").scrollIntoView({behavior:"smooth"});loadHistory();
- }catch(e){alert(e.detail||Object.values(e).flat().join(" ")||"Xatolik")}
- $("go").disabled=false;$("go").textContent="Natijani ko'rish";
-};
-async function loadHistory(){
- if(!token)return;
- try{const recs=await api("records/");if(recs.length<2)return;$("hist").classList.remove("hide");line&&line.destroy();
-  line=new Chart($("line"),{type:"line",data:{labels:recs.map(r=>r.semester+"-sem"),datasets:DIM.map((d,i)=>({label:d,data:recs.map(r=>r.vector[i]),tension:.3}))},options:{scales:{y:{min:0,max:10}}}});
- }catch(e){}
+let token=null,CFG=null,P=null,sel=null,open="iq";
+const inp={iq:{},interests:{},apps:[],fitness:[6,2,6],grades:[4,4,4,4,4]};
+try{token=localStorage.getItem("cp_token")}catch(e){}
+const save=t=>{token=t;try{localStorage.setItem("cp_token",t)}catch(e){}};
+async function api(url,method="GET",body){const r=await fetch("/api/"+url,{method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Token "+token}:{})},body:body&&JSON.stringify(body)});
+ if(r.status===204)return null;const j=await r.json().catch(()=>({}));if(!r.ok)throw j;return j}
+async function auth(){
+ if(tg&&tg.initData){try{save((await api("auth/telegram/","POST",{init_data:tg.initData})).token);return}catch(e){}}
+ if(token){try{await api("users/me/");return}catch(e){}}
+ save((await api("auth/guest/","POST",{full_name:""})).token)}
+function err(e){const m=e&&(e.detail||Object.values(e).flat().join(" "))||"Xatolik";$("nextTxt").textContent=m}
+async function load(){P=await api("profile/");if(!sel||!P.map.some(m=>m.id===sel))sel=P.map[0].id;render();card();offer()}
+function render(){
+ const a=P.accuracy,name=$("name").value||P.name||"Siz";
+ $("ini").textContent=(name.trim()[0]||"?").toUpperCase();$("ring").style.setProperty("--p",a);$("acc").textContent=a+"%";
+ $("lv").textContent=`${P.level}-daraja · ${P.xp} XP`;$("xp").style.width=P.xp%100+"%";
+ drawMap(name);
+ $("src").innerHTML=CFG.sources.map(s=>{const on=P.connected.includes(s.key);return`<button class="s${open===s.key?" on":""}${on?" done":""}" data-s="${s.key}"><h3>${esc(s.title)}</h3><div class="mut">${esc(s.description)}</div><div class="st">${on?"Ulangan · +"+s.accuracy+"% aniqlik":"+"+s.accuracy+"% aniqlik · +"+s.xp+" XP"}</div></button>`}).join("");
+ const nx=CFG.sources.find(s=>s.key===P.next_source);
+ $("nextTxt").textContent=nx?`Profil aniqligi ${a}%. Keyingi eng foydali qadam: ${nx.title} (+${nx.accuracy}%).`:"Profilingiz to'liq. Har hafta yangi kvest bilan yangilab boring.";
+ $("nextBtn").textContent=nx?"Boshlash":"Profilni ko'rish";$("nextBtn").dataset.s=nx?nx.key:"";
+ $("jobs").innerHTML=(a<20?`<p class="mut">Hozircha ma'lumot kam, natija taxminiy. Kamida bitta manbani ulang.</p>`:"")+P.map.slice(0,5).map(j=>`<div class="job" data-id="${j.id}" style="cursor:pointer"><div class="row"><b>${esc(j.title)}</b><b>${fmt(j.probability)}</b></div><div class="bar"><i style="width:${Math.min(100,j.probability)}%"></i></div><div class="mut">${esc(j.category)} · moslik ${j.match}% · ${j.points} ball</div></div>`).join("")+`<p class="mut">${esc(P.note)}</p>`;
+ $("iq").textContent=P.iq_estimate?"~"+P.iq_estimate:"?";$("iqn").textContent=P.iq_estimate?"Yo'naltiruvchi baho, ilmiy IQ test emas.":"IQ testini yeching";
+ $("pct").innerHTML=P.dimensions.map((d,i)=>`<div class="pct"><span>${d}</span><div class="bar"><i style="width:${P.vector[i]*10}%"></i></div><b>${P.vector[i]}</b></div>`).join("");
+ panel()}
+function drawMap(name){
+ const c=350,a=P.accuracy,fog=.25+a/100*.75,pos={},top=new Set(P.map.slice(0,6).map(j=>j.id));
+ let s=CATS.map((k,i)=>{const a0=(i*40-20-90)*Math.PI/180,a1=a0+40*Math.PI/180,R=340,lx=c+Math.cos(a0+.35)*318,ly=c+Math.sin(a0+.35)*318;
+  return`<path d="M${c} ${c}L${c+Math.cos(a0)*R} ${c+Math.sin(a0)*R}A${R} ${R} 0 0 1 ${c+Math.cos(a1)*R} ${c+Math.sin(a1)*R}z" fill="${COL[k]}" fill-opacity=".13"/><text x="${lx}" y="${ly}" fill="#c9d2ea" font-size="14" font-weight="700" text-anchor="middle">${k}</text>`}).join("");
+ s+=[[110,"Juda yaqin"],[200,"O'rta"],[290,"Uzoq"]].map(([r,t])=>`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#ffffff30" stroke-dasharray="4 6"/><text x="${c+4}" y="${c-r-5}" fill="#9aa6c4" font-size="12">${t}</text>`).join("");
+ CATS.forEach((k,i)=>{const L=P.map.filter(j=>j.category===k).sort((x,y)=>x.id-y.id);L.forEach((j,n)=>{const ang=(i*40-90+(n-(L.length-1)/2)*11)*Math.PI/180,r=62+j.distance*250;pos[j.id]=[c+Math.cos(ang)*r,c+Math.sin(ang)*r,r]})});
+ s+=P.map.slice(0,3).filter(j=>pos[j.id]).map(j=>`<line x1="${c}" y1="${c}" x2="${pos[j.id][0]}" y2="${pos[j.id][1]}" stroke="#e0115f" stroke-width="2" stroke-dasharray="2 5"/>`).join("");
+ s+=P.map.filter(j=>pos[j.id]).map(j=>{const[x,y,r]=pos[j.id],sz=.9+Math.min(1,j.probability/25)*.6,t=esc(j.title.length>18?j.title.slice(0,17)+"…":j.title);
+  return`<g class="n${sel===j.id?" sel":""}" data-id="${j.id}" tabindex="0" role="button" aria-label="${esc(j.title)}, ${fmt(j.probability)}" transform="translate(${x} ${y})" opacity="${r>200?fog:1}"><circle class="b" r="${22*sz}" fill="${COL[j.category]||"#888"}" stroke="#0b1f4b" stroke-width="3"/><g transform="scale(${sz})">${fig(j.category)}</g>${top.has(j.id)||sel===j.id?`<rect x="-60" y="${24*sz+3}" width="120" height="34" rx="8" fill="#0b1f4bdd"/><text y="${24*sz+17}" fill="#fff" font-size="12" text-anchor="middle">${t}</text><text y="${24*sz+32}" fill="#ff8fb7" font-size="12" font-weight="700" text-anchor="middle">${fmt(j.probability)}</text>`:""}</g>`}).join("");
+ s+=`<circle class="pulse" cx="${c}" cy="${c}" r="46" fill="none" stroke="#e0115f" stroke-width="3"/><circle cx="${c}" cy="${c}" r="44" fill="#e0115f" stroke="#fff" stroke-width="4"/><text x="${c}" y="${c+12}" fill="#fff" font-size="34" font-weight="900" text-anchor="middle">${esc((name.trim()[0]||"?").toUpperCase())}</text><text x="${c}" y="${c+64}" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Siz</text>`;
+ $("map").innerHTML=s}
+async function card(){
+ const j=await api(`professions/${sel}/card/`),sal=j.salary.max?`${j.salary.min}-${j.salary.max}`:"cheklanmagan";
+ $("card").innerHTML=`<svg class="pic" viewBox="-60 -30 120 60" style="background:${COL[j.category]}22"><circle r="26" fill="${COL[j.category]}" opacity=".25"/><g transform="scale(1.6)">${fig(j.category)}</g></svg>
+ <h2>${esc(j.title)}</h2><span class="lg" style="background:${COL[j.category]}">${esc(j.category)}</span>
+ <div class="stats"><div><b>${fmt(j.probability)}</b><span>ehtimol</span></div><div><b>${sal}</b><span>${j.salary.max?"mln so'm/oy":"daromad"}</span></div><div><b>~${j.months_to_learn} oy</b><span>hozirgi holatdan</span></div></div>
+ <h3>Nimani kuchaytirsangiz yaqinlashadi</h3>${j.upgrades.length?j.upgrades.map(u=>`<div class="row"><span>${esc(u.dimension)} +${u.points} ball</span><b style="color:var(--ac)">+${u.probability_gain}% ehtimol</b></div>`).join(""):`<p class="mut">Ko'nikmalaringiz bu kasb shakliga mos. Endi amaliyot va portfolio kerak.</p>`}
+ <div class="mut" style="margin:6px 0 12px">O'rganish: ${esc(j.skills)}</div>
+ <h3>Kasb reytingi <span class="lg" style="background:${LIGC[j.league]}">${j.league}</span></h3>
+ <div class="mut">Balingiz ${j.points}/1000.${j.percentile!=null?` ${j.ranked_users} kishi ichida ${j.percentile}% idan yuqorisiz.`:""}</div>
+ <ol class="lb">${j.leaderboard.map((b,i)=>`<li class="${b.me?"me":""}"><span>${i+1}. ${esc(b.name)}</span><span>${b.points}</span></li>`).join("")}</ol>
+ <button class="cta" id="hire">${j.visible_to_companies?"Kompaniyalarga ko'rinasiz ✓ (bekor qilish)":j.top10?"Top 10% dasiz: kompaniyalarga ko'rinishga rozilik berish":"Kompaniyalarga ko'rinishga rozilik berish"}</button>`;
+ $("planT").textContent="O'rganish rejasi: "+j.title;$("plan").textContent=j.roadmap}
+async function offer(){const o=(await api("offers/next/")).offer;if(!o)return;
+ $("offer").innerHTML=`<div class="of"><div><div class="mut">Siz uchun e'lon · ${esc(o.category)} sohasiga ehtimolingiz ${o.field_probability.toFixed(0)}%</div><b>${esc(o.company)}: ${esc(o.title)} kerak, ${o.quota} ta o'rin.</b></div><button class="cta" data-of="${o.id}" style="margin:0">Ariza qoldirish</button><button data-of="0" style="background:transparent;color:var(--mut)">Yopish</button></div>`}
+function panel(){const o=open,PN=$("panel");let h="";const sl=(k,i,t,lo,hi,st,v,u="")=>`<div class="row"><label for="${k}${i}">${esc(t)}</label><b>${v}${u}</b></div><input type="range" id="${k}${i}" min="${lo}" max="${hi}" step="${st}" value="${v}" data-k="${k}" data-i="${i}">`;
+ const fin=`<label class="mut" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="consent" checked style="width:20px;height:20px"> Ushbu ma'lumotdan profilim uchun foydalanishga roziman</label><button class="cta" data-fin="${o}">Profilga qo'shish</button>`+(P.connected.includes(o)?` <button class="opt" data-del="${o}">Manbani o'chirish</button>`:"");
+ if(o==="iq")h=`<h2>Mini IQ testi</h2>`+CFG.iq.map((q,i)=>`<p><b>${i+1}.</b> ${esc(q.question)}</p>`+q.options.map((x,j)=>`<button class="opt${inp.iq[i]===j?" like":""}" data-k="iq" data-i="${i}" data-j="${j}">${esc(x)}</button>`).join("")).join("");
+ if(o==="interests")h=`<h2>Qiziqishlar</h2><p class="mut">Bir marta bosing: yoqadi, ikki marta: yoqmaydi.</p>`+CFG.interests.map((t,i)=>`<button class="opt${inp.interests[i]===1?" like":inp.interests[i]===0?" no":""}" data-k="interests" data-i="${i}">${esc(t)}</button>`).join("");
+ if(o==="apps")h=`<h2>Ilovalardan foydalanish (soat/kun)</h2><p class="mut">Telefoningizdagi Screen Time yoki Digital Wellbeing'dan ko'chiring.</p>`+CFG.apps.map((t,i)=>sl("apps",i,t,0,8,.5,inp.apps[i]??0," soat")).join("");
+ if(o==="fitness")h=`<h2>Sport gadjeti</h2><p class="mut">Google Fit, Apple Health yoki Mi Fitness ko'rsatkichlari.</p>`+CFG.fitness.map((f,i)=>sl("fitness",i,f.label,f.min,f.max,i?1:.5,inp.fitness[i])).join("");
+ if(o==="grades")h=`<h2>Baholar (2-5)</h2>`+CFG.grades.map((t,i)=>sl("grades",i,t,2,5,1,inp.grades[i])).join("");
+ if(PN.dataset.o!==o||document.activeElement?.type!=="range"){PN.innerHTML=h+fin;PN.dataset.o=o}}
+function payload(k){if(k==="iq")return CFG.iq.map((_,i)=>inp.iq[i]??null);if(k==="interests")return CFG.interests.map((_,i)=>inp.interests[i]??null);if(k==="apps")return CFG.apps.map((_,i)=>inp.apps[i]??0);return inp[k]}
+$("panel").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.fin){try{P=await api(`sources/${b.dataset.fin}/`,"POST",{consent:$("consent").checked,data:payload(b.dataset.fin)});open=P.next_source||open;render();card();offer()}catch(x){err(x)}return}
+ if(b.dataset.del){await api(`sources/${b.dataset.del}/`,"DELETE");await load();return}
+ const k=b.dataset.k,i=+b.dataset.i;if(k==="iq")inp.iq[i]=+b.dataset.j;if(k==="interests")inp.interests[i]=inp.interests[i]===1?0:inp.interests[i]===0?undefined:1;PN_refresh()});
+const PN_refresh=()=>{$("panel").dataset.o="";panel()};
+$("panel").addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(!k)return;inp[k][+t.dataset.i]=+t.value;t.previousElementSibling.lastElementChild.textContent=t.value+(k==="apps"?" soat":"")});
+$("src").addEventListener("click",e=>{const b=e.target.closest(".s");if(b){open=b.dataset.s;render()}});
+$("nextBtn").addEventListener("click",e=>{if(e.target.dataset.s){open=e.target.dataset.s;render()}$("panel").scrollIntoView({behavior:"smooth"})});
+const pick=id=>{sel=+id;drawMap($("name").value||"Siz");card();if(innerWidth<980)$("card").scrollIntoView({behavior:"smooth"})};
+$("map").addEventListener("click",e=>{const n=e.target.closest(".n");n&&pick(n.dataset.id)});
+$("map").addEventListener("keydown",e=>{const n=e.target.closest(".n");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(n.dataset.id)}});
+$("jobs").addEventListener("click",e=>{const n=e.target.closest(".job");n&&pick(n.dataset.id)});
+$("card").addEventListener("click",async e=>{if(e.target.id!=="hire")return;const me=await api("users/me/");await api("users/me/","PATCH",{visible_to_companies:!me.visible_to_companies});card()});
+$("offer").addEventListener("click",async e=>{const b=e.target.closest("[data-of]");if(!b)return;if(b.dataset.of!=="0"){await api(`offers/${b.dataset.of}/apply/`,"POST");$("offer").innerHTML='<div class="of"><div><b>Arizangiz yuborildi.</b> Kompaniya profilingizni ko\'radi.</div></div>'}else $("offer").innerHTML=""});
+let nt;$("name").addEventListener("input",e=>{drawMap(e.target.value);clearTimeout(nt);nt=setTimeout(()=>api("users/me/","PATCH",{full_name:e.target.value}),600)});
+$("demo").innerHTML=Object.keys(DEMO).map(k=>`<button class="chip" data-u="${DEMO[k]}">${k}</button>`).join("")+`<button class="chip" data-u="">Mening profilim</button>`;
+$("demo").addEventListener("click",async e=>{const b=e.target.closest(".chip");if(!b)return;
+ try{if(b.dataset.u)save((await api("auth/login/","POST",{username:b.dataset.u,password:"demo12345"})).token);else{try{localStorage.removeItem("cp_token")}catch(x){}token=null;await auth()}
+ const me=await api("users/me/");$("name").value=me.full_name||"Mening profilim";document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));sel=null;$("offer").innerHTML="";await load()}catch(x){err(x)}});
+(async()=>{try{CFG=await api("sources/");await auth();const me=await api("users/me/");$("name").value=me.full_name||"Mening profilim";await load()}catch(e){err(e)}})();
 }
-(async()=>{if(tg&&tg.initData){try{token=(await api("auth/telegram/",{init_data:tg.initData})).token;localStorage.setItem("cp_token",token)}catch(e){}}loadHistory()})();
 </script>
 </body>
 </html>

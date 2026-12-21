@@ -3,15 +3,21 @@
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python manage.py migrate          # 20 ta kasb avtomatik yuklanadi
-python manage.py seed_demo        # 3 demo talaba (parol: demo12345)
+python manage.py migrate          # 23 ta kasb avtomatik yuklanadi
+python manage.py seed_demo        # 3 demo talaba, 12 reyting ishtirokchisi, 4 kompaniya (parol: demo12345)
 python manage.py createsuperuser
 python manage.py runserver        # http://127.0.0.1:8000  admin: /admin
 python manage.py test
 ```
 
-API: `POST /api/auth/register|login|telegram/`, `GET|PUT /api/users/me/`, `GET /api/professions/`,
-`POST /api/predict/ {"vector":[8,9,9,2,4],"semester":2}`, `GET /api/records/`, `GET /api/roadmaps/me/`.
+API (Token auth):
+- `POST /api/auth/register|login|telegram|guest/`, `GET|PATCH /api/users/me/` (`visible_to_companies` = kompaniyalarga rozilik)
+- `GET /api/sources/` savollar va manbalar; `POST /api/sources/<iq|interests|apps|fitness|grades>/ {"consent":true,"data":[...]}`; `DELETE` = rozilikni qaytarib olish
+- `GET /api/profile/` 8 o'lchovli profil, aniqlik, XP, kasblar xaritasi (ehtimol, masofa), sohalar
+- `GET /api/professions/<id>/card/` daromad, o'rganish vaqti, nimani kuchaytirish, ball, liga, reyting, yo'l xaritasi
+- `GET /api/offers/next/`, `POST /api/offers/<id>/apply/` targetlangan e'lon (bir marta ko'rsatiladi)
+- Kompaniya (admin tasdiqlagan): `GET|POST /api/company/offers/`, `GET /api/company/candidates/?category=IT`
+- `POST /api/predict/ {"vector":[8 ta son]}` akkauntsiz hisob
 
 LLM: `.env.example` dagi `LLM_API_KEY` bo'sh bo'lsa shablon yo'l xaritasi ishlaydi (bepul). Kalit qo'yilsa,
 natija `RoadmapCache`da saqlanadi va bir xil profil uchun LLM qayta chaqirilmaydi.

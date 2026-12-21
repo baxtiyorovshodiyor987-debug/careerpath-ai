@@ -1,3 +1,5 @@
+import secrets
+
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
@@ -47,6 +49,17 @@ def telegram_login(request):
         name = " ".join(filter(None, [tg.get("first_name"), tg.get("last_name")]))
         profile = StudentProfile.objects.create(user=user, telegram_id=tg["id"], full_name=name)
     return Response({"token": _token(profile.user)})
+
+
+@api_view(["POST"])
+@permission_classes([permissions.AllowAny])
+def guest(request):
+    """Web demo without Telegram: an anonymous account kept in the browser."""
+    user = User.objects.create_user(f"guest_{User.objects.count() + 1}_{secrets.token_hex(3)}")
+    user.set_unusable_password()
+    user.save()
+    StudentProfile.objects.create(user=user, full_name=str(request.data.get("full_name", ""))[:150])
+    return Response({"token": _token(user)}, status=status.HTTP_201_CREATED)
 
 
 class MeView(generics.RetrieveUpdateAPIView):

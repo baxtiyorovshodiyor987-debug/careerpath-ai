@@ -1,7 +1,9 @@
 """Local recommendation engine: pure Python, no LLM, runs in microseconds."""
 import math
 
-DIM = 5
+DIMENSIONS = ["Mantiq", "Matematika", "Texnika", "Ijodkorlik", "Muloqot", "Tadbirkorlik", "Jismoniy", "Diqqat"]
+DIM = len(DIMENSIONS)
+LEAGUES = [(900, "Olmos"), (800, "Oltin"), (600, "Kumush"), (0, "Bronza")]
 
 
 class NotEnoughData(ValueError):
@@ -28,11 +30,11 @@ def calculate_cosine_similarity(a, b):
 def match_percentage(student, ideal):
     """Cosine on mean-centred vectors (compares skill *shape*), mapped to 0..100.
 
-    Raw cosine of all-positive vectors is always ~0.7-1.0, so every profession looked
-    like a 85% match. Centring spreads the scores. Falls back to raw cosine when a
-    vector is flat (e.g. all 5s). This is a similarity score, not a probability.
+    Raw cosine of all-positive vectors is always ~0.7-1.0, so centring spreads the
+    scores. Falls back to raw cosine when a vector is flat. Not a probability.
     """
-    ms, mi = sum(student) / DIM, sum(ideal) / DIM
+    n = len(student)
+    ms, mi = sum(student) / n, sum(ideal) / n
     cs, ci = [x - ms for x in student], [x - mi for x in ideal]
     if not any(cs) or not any(ci):
         return round(calculate_cosine_similarity(student, ideal) * 100, 1)
@@ -40,12 +42,46 @@ def match_percentage(student, ideal):
 
 
 def skill_gap(student, ideal):
-    """Points the student still needs per dimension (only positive gaps)."""
     return [round(max(0.0, i - s), 1) for s, i in zip(student, ideal)]
 
 
+def probabilities(vector, ideals, accuracy=100):
+    """Softmax over match scores. More data (accuracy) -> lower temperature -> sharper."""
+    t = 9 - accuracy / 20
+    ex = [math.exp(match_percentage(vector, v) / t) for v in ideals]
+    z = sum(ex)
+    return [e / z * 100 for e in ex]
+
+
+def upgrades(vector, ideals, index, accuracy, top=3):
+    """Which dimension, raised to the profession's level, raises its probability most."""
+    base = probabilities(vector, ideals, accuracy)[index]
+    out = []
+    for d, gap in enumerate(skill_gap(vector, ideals[index])):
+        if gap < 1:
+            continue
+        v = list(vector)
+        v[d] = ideals[index][d]
+        gain = probabilities(v, ideals, accuracy)[index] - base
+        if gain >= 0.1:
+            out.append({"dimension": DIMENSIONS[d], "points": gap, "probability_gain": round(gain, 1)})
+    return sorted(out, key=lambda x: -x["probability_gain"])[:top]
+
+
+def months_to_learn(vector, ideal, base_months):
+    ratio = sum(skill_gap(vector, ideal)) / (sum(ideal) or 1)
+    return max(2, round(base_months * ratio + (base_months * 0.5 if base_months > 24 else 1)))
+
+
+def points(match):
+    return round(match * 10)
+
+
+def league(pts):
+    return next(name for floor, name in LEAGUES if pts >= floor)
+
+
 def predict_best_professions(vector, professions, top_n=3):
-    """professions: iterable of objects with .ideal_vector. Returns [(profession, pct, gap)]."""
     vector = validate_vector(vector)
     if sum(vector) < 1:
         raise NotEnoughData("Ma'lumot yetarli emas: ko'rsatkichlarni kiriting.")
@@ -55,5 +91,4 @@ def predict_best_professions(vector, professions, top_n=3):
 
 
 def checksum(vector):
-    """Cache key: vectors rounded to whole numbers share one roadmap."""
     return "-".join(str(int(round(x))) for x in vector)

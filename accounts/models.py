@@ -8,6 +8,7 @@ class StudentProfile(models.Model):
     full_name = models.CharField(max_length=150, blank=True)
     university = models.CharField(max_length=200, blank=True)
     current_course = models.PositiveSmallIntegerField(default=1)
+    visible_to_companies = models.BooleanField(default=False, help_text="Kompaniyalarga ko'rinishga rozilik")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
