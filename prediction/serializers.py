@@ -7,12 +7,13 @@ from .models import Profession, RoadmapCache, SkillRecord
 class ProfessionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profession
-        fields = ["id", "title", "category", "description", "ideal_vector", "salary_range", "course_url"]
+        fields = ["id", "title", "category", "description", "ideal_vector", "salary_min", "salary_max",
+                  "learn_months", "skills", "course_url"]
 
 
-class PredictInputSerializer(serializers.Serializer):
+class VectorSerializer(serializers.Serializer):
     vector = serializers.ListField(child=serializers.FloatField())
-    semester = serializers.IntegerField(min_value=1, max_value=12, default=1)
+    accuracy = serializers.IntegerField(min_value=10, max_value=100, default=100)
 
     def validate_vector(self, v):
         try:
@@ -21,12 +22,22 @@ class PredictInputSerializer(serializers.Serializer):
             raise serializers.ValidationError(str(e))
 
 
+class SourceInputSerializer(serializers.Serializer):
+    consent = serializers.BooleanField()
+    data = serializers.JSONField()
+
+    def validate_consent(self, v):
+        if not v:
+            raise serializers.ValidationError("Ma'lumotdan foydalanishga rozilik kerak.")
+        return v
+
+
 class SkillRecordSerializer(serializers.ModelSerializer):
     top_profession = serializers.StringRelatedField()
 
     class Meta:
         model = SkillRecord
-        fields = ["id", "semester", "vector", "top_profession", "top_match", "created_at"]
+        fields = ["id", "semester", "vector", "accuracy", "top_profession", "top_match", "created_at"]
 
 
 class RoadmapSerializer(serializers.ModelSerializer):

@@ -5,8 +5,8 @@ import urllib.request
 
 from django.conf import settings
 
-from .ai_engine import checksum
-from .models import DIMENSIONS, RoadmapCache
+from .ai_engine import DIMENSIONS, checksum
+from .models import RoadmapCache
 
 log = logging.getLogger(__name__)
 
@@ -19,12 +19,13 @@ def template_roadmap(profession, vector, gap):
     else:
         lines.append("1-3 oy: Ko'nikmalaringiz mos. Chuqurlashtiring va portfolio boshlang.")
     lines += [
+        f"Asosiy ko'nikmalar: {profession.skills}." if profession.skills else "",
         "4-6 oy: 2-3 ta amaliy loyiha qiling va GitHub/Behance'da joylang.",
         "7-12 oy: Stajirovka yoki freelance buyurtma toping, rezyume tayyorlang.",
     ]
     if profession.course_url:
         lines.append(f"📚 Tavsiya etilgan kurs: {profession.course_url}")
-    return "\n".join(lines)
+    return "\n".join(x for x in lines if x is not None)
 
 
 def _call_llm(profession, vector, gap):

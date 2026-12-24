@@ -9,7 +9,7 @@ class StudentProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StudentProfile
-        fields = ["id", "username", "telegram_id", "full_name", "university", "current_course", "created_at"]
+        fields = ["id", "username", "telegram_id", "full_name", "university", "current_course", "visible_to_companies", "created_at"]
         read_only_fields = ["id", "telegram_id", "created_at"]
 
 
