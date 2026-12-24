@@ -3,7 +3,7 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 
 from prediction import sources as S
-from prediction.tests import client_with_guest
+from prediction.tests import answers, client_with_guest
 
 from .models import Company, JobOffer
 
@@ -18,7 +18,8 @@ class CompanyTests(TestCase):
     def it_student(self):
         c = client_with_guest()
         c.post("/api/sources/iq/", {"consent": True, "data": [q[2] for q in S.IQ]}, format="json")
-        c.post("/api/sources/interests/", {"consent": True, "data": [1, 0, 0, 0, 0, 1, 0, 0, 1, 1]}, format="json")
+        c.post("/api/sources/riasec/", {"consent": True, "data": answers("ICR")}, format="json")
+        c.post("/api/sources/cv/", {"consent": True, "data": {"text": "Python, Django, SQL, Git, Linux"}}, format="json")
         return c
 
     def test_offer_targeted_and_shown_once(self):

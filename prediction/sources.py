@@ -2,7 +2,9 @@
 
 Only the computed scores are stored, never raw usage data.
 """
-from .ai_engine import DIM
+from . import interests as R
+from . import skills as K
+from .ai_engine import DIM, Profile, combine_abilities
 
 IQ = [
     ("2, 6, 12, 20, 30, ... keyingi son?", ["40", "42", "36"], 1, 1),
@@ -11,18 +13,6 @@ IQ = [
     ("Qaysi so'z ortiqcha: olma, nok, sabzi, o'rik", ["olma", "sabzi", "o'rik"], 1, 0),
     ("x=3; 3 marta x=x*2. x = ?", ["9", "24", "18"], 1, 2),
     ("A>B, C>A. Eng kichigi?", ["A", "B", "C"], 1, 0),
-]
-INTERESTS = [
-    ("Kod yozib, biror narsa ishga tushirish", [0, 2, 6, 0, 0, 0, 0, 1]),
-    ("Rasm chizish, dizayn qilish", [0, 0, 0, 6, 0, 0, 0, 0]),
-    ("Odamlar bilan gaplashish, jamoa", [0, 0, 0, 0, 6, 1, 0, 0]),
-    ("Pul topish, savdo qilish", [0, 1, 0, 0, 2, 6, 0, 0]),
-    ("Sport, harakat", [0, 0, 0, 0, 1, 0, 6, 1]),
-    ("Masala va jumboq yechish", [5, 4, 1, 0, 0, 0, 0, 2]),
-    ("Odamlarga yordam berish, davolash", [0, 0, 0, 0, 4, 0, 1, 3]),
-    ("Video, blog, kontent", [0, 0, 2, 4, 3, 2, 0, 0]),
-    ("Raqamlar, jadval, hisob", [2, 5, 0, 0, 0, 1, 0, 3]),
-    ("Bir ishga soatlab berilish", [1, 0, 0, 0, 0, 0, 0, 6]),
 ]
 APPS = [
     ("Kod va IDE", [3, 1, 6, 0, 0, 0, 0, 1]),
@@ -84,9 +74,27 @@ def score_iq(data):
     return e, {"correct": sum(right), "iq_estimate": 85 + sum(right) * 7}
 
 
-def score_interests(data):
-    vals = _list(data, len(INTERESTS), 0, 1, allow_none=True)
-    return weighted(INTERESTS, [10 if v == 1 else 2 if v == 0 else 5 for v in vals]), {}
+def score_riasec(data):
+    """data: {item_id: 1..5} from the adaptive test. Only the posterior is kept, not the answers."""
+    R.validate(data)
+    if len(data) < R.MIN_ITEMS:
+        raise ValueError(f"Kamida {R.MIN_ITEMS} ta savolga javob bering.")
+    mean, cov, q = R.posterior(data)
+    return [None] * DIM, {"interests": mean, "icov": cov, "answered": len(data), "quality": q}
+
+
+def score_cv(data):
+    """data: {"text": "..."} or {"skills": [...]} after the person corrected the list. The text is not kept."""
+    if not isinstance(data, dict):
+        raise ValueError("text yoki skills kerak.")
+    if "skills" in data:
+        found = data["skills"]
+        if not isinstance(found, list) or not all(isinstance(x, str) and x in K.IDS for x in found):
+            raise ValueError("Ko'nikmalar ro'yxati noto'g'ri.")
+        found = [i for i in K.NAMES if i in set(found)]
+    else:
+        found = K.extract(data.get("text"))
+    return [None] * DIM, {"skills": found}
 
 
 def score_apps(data):
@@ -107,41 +115,58 @@ def score_grades(data):
     return weighted(GRADES, [(g - 2) / 3 * 10 for g in _list(data, len(GRADES), 2, 5)]), {}
 
 
-# key: (title, description, weight, accuracy %, xp, scorer)
+# key: (title, description, noise variance, xp, scorer). The noise says how much we trust the source as a
+# measure of ability: a short test and grades tell more than hours spent in an app. Assumed, not measured.
 SOURCES = {
-    "iq": ("Mini IQ testi", "6 savol, 3 daqiqa", 1.0, 25, 120, score_iq),
-    "interests": ("Qiziqishlar", "Yoqadi yoki yo'q", 0.6, 15, 60, score_interests),
-    "apps": ("Ilovalar vaqti", "Telefonda qayerda ko'p vaqt", 0.7, 15, 80, score_apps),
-    "fitness": ("Sport gadjeti", "Qadam, mashg'ulot, uyqu", 0.8, 15, 80, score_fitness),
-    "grades": ("Baholar", "Maktab yoki OTM", 0.5, 10, 40, score_grades),
+    "riasec": ("Qiziqishlar testi", "12-21 savol, javobingizga moslashadi", None, 100, score_riasec),
+    "iq": ("Mini mantiq testi", "6 savol, 3 daqiqa", 4.0, 120, score_iq),
+    "cv": ("CV va ko'nikmalar", "Ish tajribangiz yoki ko'nikmalaringiz matni", None, 80, score_cv),
+    "grades": ("Baholar", "Maktab yoki OTM", 4.0, 40, score_grades),
+    "fitness": ("Sport gadjeti", "Qadam, mashg'ulot, uyqu", 6.0, 80, score_fitness),
+    "apps": ("Ilovalar vaqti", "Telefonda qayerda ko'p vaqt", 14.0, 80, score_apps),
 }
+
+
+def build_profile(rows):
+    """rows: [(source key, scores, extra, age in years)]. Older evidence counts less."""
+    p, evidence = Profile(), []
+    for key, scores, extra, age in rows:
+        if key not in SOURCES:
+            continue
+        noise = SOURCES[key][2]
+        if noise:
+            evidence.append((scores, noise * (1 + max(0.0, age))))
+        elif key == "riasec":
+            p.interests, p.icov = extra["interests"], extra["icov"]
+        elif key == "cv":
+            p.skills = extra["skills"]
+    p.abilities, p.avar = combine_abilities(evidence)
+    return p
+
+
+def _gain(key):
+    """Accuracy points a source adds to an empty profile, using a typical input."""
+    if key == "riasec":
+        extra = score_riasec({i["id"]: 3 + i["key"] for i in R.ITEMS[:R.MAX_ITEMS]})[1]
+        row = (key, [None] * DIM, extra, 0)
+    elif key == "cv":
+        row = (key, [None] * DIM, {"skills": list(K.NAMES)[:5]}, 0)
+    else:
+        items = {"iq": [q[2] for q in IQ], "apps": [1] * len(APPS), "grades": [4] * len(GRADES), "fitness": [6, 2, 6]}
+        row = (key, SOURCES[key][4](items[key])[0], {}, 0)
+    return build_profile([row]).accuracy - Profile().accuracy
+
+
+GAIN = {k: _gain(k) for k in SOURCES}
 
 
 def public_config():
     return {
-        "sources": [{"key": k, "title": t, "description": d, "accuracy": a, "xp": x}
-                    for k, (t, d, _, a, x, _) in SOURCES.items()],
+        "sources": [{"key": k, "title": t, "description": d, "accuracy": GAIN[k], "xp": x}
+                    for k, (t, d, _, x, _) in SOURCES.items()],
         "iq": [{"question": q, "options": o} for q, o, _, _ in IQ],
-        "interests": [t for t, _ in INTERESTS],
         "apps": [t for t, _ in APPS],
         "grades": [t for t, _ in GRADES],
         "fitness": [{"label": t, "min": lo, "max": hi} for t, lo, hi in FITNESS],
+        "skills": [{"id": i, "uz": n[0], "ru": n[1], "en": n[2]} for i, n in K.NAMES.items()],
     }
-
-
-def combine(evidence):
-    """evidence: list of (scores, weight). Prior of 5 with weight 0.3 for unknown dimensions."""
-    out = []
-    for d in range(DIM):
-        v, w = 5 * 0.3, 0.3
-        for scores, weight in evidence:
-            if scores[d] is not None:
-                v += scores[d] * weight
-                w += weight
-        out.append(round(v / w, 1))
-    return out
-
-
-def accuracy(keys):
-    acc = 10 + sum(SOURCES[k][3] for k in keys if k in SOURCES)
-    return min(100, acc + (10 if set(SOURCES) <= set(keys) else 0))
