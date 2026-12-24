@@ -5,7 +5,7 @@ from rest_framework.response import Response
 
 from accounts.models import StudentProfile
 from prediction import services
-from prediction.ai_engine import match_percentage, points
+from prediction.ai_engine import Target, match_percentage, points
 
 from .models import Company, JobOffer, OfferView
 
@@ -32,10 +32,10 @@ class OfferSerializer(serializers.ModelSerializer):
 def next_offer(request):
     """At most one new offer, only from a field the student is likely to fit; shown once."""
     student = StudentProfile.objects.get_or_create(user=request.user)[0]
-    prof = services.student_profile(student)
-    if prof["accuracy"] < 35:
+    profile = services.load_profile(student)[0]
+    if profile.accuracy < 35:
         return Response({"offer": None})
-    _, fields = services.career_map(prof["vector"], prof["accuracy"])
+    _, fields = services.career_map(profile)
     seen = OfferView.objects.filter(student=student).values("offer_id")
     for offer in JobOffer.objects.filter(active=True, company__verified=True).exclude(id__in=seen).order_by("-created_at"):
         if fields.get(offer.category, 0) >= offer.min_probability:
@@ -75,9 +75,10 @@ def candidates(request):
         return Response({"detail": "Soha topilmadi."}, status=400)
     applied = set(OfferView.objects.filter(offer__company=request.user.company, applied=True).values_list("student_id", flat=True))
     rows = []
-    for vector, student in services.latest_vectors().values():
-        best = max(profs, key=lambda p: match_percentage(vector, p.ideal_vector))
-        pts = points(match_percentage(vector, best.ideal_vector))
+    targets = [(p, Target.of(p)) for p in profs]
+    for profile, student in services.latest_profiles().values():
+        match, best = max(((match_percentage(profile, t), p) for p, t in targets), key=lambda x: x[0])
+        pts = points(match)
         open_ = student.visible_to_companies or student.id in applied
         rows.append({"points": pts, "profession": best.title, "applied": student.id in applied,
                      "name": student.full_name if open_ else None,

@@ -2,18 +2,22 @@ from rest_framework import serializers
 
 from .ai_engine import validate_vector
 from .models import Profession, RoadmapCache, SkillRecord
+from .skills import IDS
 
 
 class ProfessionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profession
-        fields = ["id", "title", "category", "description", "ideal_vector", "salary_min", "salary_max",
+        fields = ["id", "title", "title_ru", "title_en", "category", "description", "ideal_vector", "onet_code",
+                  "holland", "job_zone", "required_skills", "salary_min", "salary_max",
                   "learn_months", "skills", "course_url"]
 
 
 class VectorSerializer(serializers.Serializer):
     vector = serializers.ListField(child=serializers.FloatField())
-    accuracy = serializers.IntegerField(min_value=10, max_value=100, default=100)
+    interests = serializers.ListField(child=serializers.FloatField(min_value=-3, max_value=3), min_length=6, max_length=6,
+                                      required=False, help_text="RIASEC, 0 = o'rtacha")
+    skills = serializers.ListField(child=serializers.ChoiceField(choices=sorted(IDS)), required=False)
 
     def validate_vector(self, v):
         try:

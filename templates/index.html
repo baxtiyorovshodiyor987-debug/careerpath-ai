@@ -79,7 +79,7 @@ ol{padding-left:20px;margin:0}ol li{margin:8px 0}
   <div>
    <div class="me3">
     <div class="ring" id="ring" style="--p:10"><div id="ini">?</div></div>
-    <div><input id="name" value="Mening profilim" aria-label="Ism"><div class="lv" id="lv"></div><div class="xp"><i id="xp"></i></div><div class="lv">Profil aniqligi: <b id="acc">10%</b>. Ma'lumot qo'shsangiz uzoqdagi tuman tarqaladi.</div></div>
+    <div><input id="name" value="Mening profilim" aria-label="Ism"><div class="lv" id="lv"></div><div class="xp"><i id="xp"></i></div><div class="lv">Ma'lumot to'liqligi: <b id="acc">10%</b>. Ma'lumot qo'shsangiz uzoqdagi tuman tarqaladi.</div></div>
    </div>
    <svg id="map" viewBox="0 0 700 700" role="img" aria-label="Kasblar xaritasi, markazda siz"></svg>
   </div>
@@ -103,18 +103,17 @@ ol{padding-left:20px;margin:0}ol li{margin:8px 0}
  <section class="pan"><h2 id="planT">O'rganish rejasi</h2><pre id="plan" style="white-space:pre-wrap;font:inherit;margin:0"></pre></section>
 </main><script>
 {
-const CATS=["IT","Dizayn","Media","Biznes","Sport","Tibbiyot","Ta'lim","Moliya","Muhandislik"];
-const COL={"IT":"#3d5fc4","Dizayn":"#c43da4","Media":"#e07a11","Biznes":"#d4a017","Sport":"#14a05a","Tibbiyot":"#e0115f","Ta'lim":"#0e9aa7","Moliya":"#6b4fd8","Muhandislik":"#7a6a55"};
+const CATS=["IT","Dizayn","Media","Xizmat","Biznes","Sport","Tibbiyot","Ta'lim","Fan","Huquq","Moliya","Muhandislik","Texnik kasblar"];
+const COL={"IT":"#3d5fc4","Dizayn":"#c43da4","Media":"#e07a11","Biznes":"#d4a017","Sport":"#14a05a","Tibbiyot":"#e0115f","Ta'lim":"#0e9aa7","Moliya":"#6b4fd8","Muhandislik":"#7a6a55","Huquq":"#8a3b3b","Fan":"#2f8f5b","Xizmat":"#c2571a","Texnik kasblar":"#56657a"};
 const ACC={"IT":'<rect x="-9" y="2" width="18" height="10" rx="1.5" fill="#cfe0ff"/><rect x="-11" y="12" width="22" height="2" fill="#cfe0ff"/>',"Dizayn":'<rect x="5" y="-4" width="3" height="16" rx="1" fill="#ffd34d" transform="rotate(25 6 4)"/><circle cx="-6" cy="8" r="4" fill="#fff"/>',"Media":'<rect x="-9" y="2" width="14" height="10" rx="2" fill="#222"/><circle cx="-2" cy="7" r="3" fill="#9cf"/><path d="M5 4l6-3v12l-6-3z" fill="#222"/>',"Biznes":'<rect x="-8" y="4" width="16" height="11" rx="2" fill="#5a3b1a"/><rect x="-3" y="1" width="6" height="4" rx="1" fill="none" stroke="#5a3b1a" stroke-width="1.5"/>',"Sport":'<circle cx="7" cy="9" r="6" fill="#fff"/><path d="M1 9h12M7 3v12" stroke="#14a05a" stroke-width="1"/>',"Tibbiyot":'<path d="M-6 -2q0 10 6 10t6-10" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="5" y="4" width="8" height="8" rx="1" fill="#fff"/><path d="M9 5.5v5M6.5 8h5" stroke="#e0115f" stroke-width="1.6"/>',"Ta'lim":'<path d="M-10 4l10-3 10 3v10l-10-3-10 3z" fill="#fff"/><path d="M0 1v10" stroke="#0e9aa7"/>',"Moliya":'<rect x="-8" y="8" width="4" height="6" fill="#fff"/><rect x="-2" y="4" width="4" height="10" fill="#fff"/><rect x="4" y="0" width="4" height="14" fill="#fff"/>',"Muhandislik":'<path d="M-9 -9q9-10 18 0z" fill="#ffd34d"/><rect x="-10" y="-10" width="20" height="2.5" rx="1" fill="#ffd34d"/>'};
 const LIGC={Olmos:"#3db8e0",Oltin:"#d4a017",Kumush:"#8a94a6",Bronza:"#b0703a"};
 const DEMO={"Aziz, IT":"demo_it","Madina, tibbiyot":"demo_med","Jasur, sport":"demo_biz"};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fig=c=>`<circle cy="-6" r="6" fill="#f2c9a0"/><path d="M-11 16q0-14 11-14t11 14z" fill="${COL[c]||"#888"}"/>${ACC[c]||""}`;
-const fmt=x=>x>=1?x.toFixed(0)+"%":x>=.1?x.toFixed(1)+"%":"<0.1%";
 const tg=window.Telegram&&Telegram.WebApp;tg&&tg.ready();tg&&tg.expand();
-let token=null,CFG=null,P=null,sel=null,open="iq";
-const inp={iq:{},interests:{},apps:[],fitness:[6,2,6],grades:[4,4,4,4,4]};
+let token=null,CFG=null,P=null,sel=null,picked=false,open="riasec",IT=null;
+const inp={iq:{},riasec:{},cv:{text:"",skills:null},apps:[],fitness:[6,2,6],grades:[4,4,4,4,4]};
 try{token=localStorage.getItem("cp_token")}catch(e){}
 const save=t=>{token=t;try{localStorage.setItem("cp_token",t)}catch(e){}};
 async function api(url,method="GET",body){const r=await fetch("/api/"+url,{method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Token "+token}:{})},body:body&&JSON.stringify(body)});
@@ -130,32 +129,33 @@ function render(){
  $("ini").textContent=(name.trim()[0]||"?").toUpperCase();$("ring").style.setProperty("--p",a);$("acc").textContent=a+"%";
  $("lv").textContent=`${P.level}-daraja · ${P.xp} XP`;$("xp").style.width=P.xp%100+"%";
  drawMap(name);
- $("src").innerHTML=CFG.sources.map(s=>{const on=P.connected.includes(s.key);return`<button class="s${open===s.key?" on":""}${on?" done":""}" data-s="${s.key}"><h3>${esc(s.title)}</h3><div class="mut">${esc(s.description)}</div><div class="st">${on?"Ulangan · +"+s.accuracy+"% aniqlik":"+"+s.accuracy+"% aniqlik · +"+s.xp+" XP"}</div></button>`}).join("");
+ $("src").innerHTML=CFG.sources.map(s=>{const on=P.connected.includes(s.key);return`<button class="s${open===s.key?" on":""}${on?" done":""}" data-s="${s.key}"><h3>${esc(s.title)}</h3><div class="mut">${esc(s.description)}</div><div class="st">${on?"Ulangan":"+"+s.accuracy+"% ma'lumot · +"+s.xp+" XP"}</div></button>`}).join("");
  const nx=CFG.sources.find(s=>s.key===P.next_source);
- $("nextTxt").textContent=nx?`Profil aniqligi ${a}%. Keyingi eng foydali qadam: ${nx.title} (+${nx.accuracy}%).`:"Profilingiz to'liq. Har hafta yangi kvest bilan yangilab boring.";
+ $("nextTxt").textContent=nx?`Ma'lumot to'liqligi ${a}%. Keyingi eng foydali qadam: ${nx.title} (+${nx.accuracy}%).`:"Profilingiz to'liq. Har hafta yangi kvest bilan yangilab boring.";
  $("nextBtn").textContent=nx?"Boshlash":"Profilni ko'rish";$("nextBtn").dataset.s=nx?nx.key:"";
- $("jobs").innerHTML=(a<20?`<p class="mut">Hozircha ma'lumot kam, natija taxminiy. Kamida bitta manbani ulang.</p>`:"")+P.map.slice(0,5).map(j=>`<div class="job" data-id="${j.id}" style="cursor:pointer"><div class="row"><b>${esc(j.title)}</b><b>${fmt(j.probability)}</b></div><div class="bar"><i style="width:${Math.min(100,j.probability)}%"></i></div><div class="mut">${esc(j.category)} · moslik ${j.match}% · ${j.points} ball</div></div>`).join("")+`<p class="mut">${esc(P.note)}</p>`;
- $("iq").textContent=P.iq_estimate?"~"+P.iq_estimate:"?";$("iqn").textContent=P.iq_estimate?"Yo'naltiruvchi baho, ilmiy IQ test emas.":"IQ testini yeching";
- $("pct").innerHTML=P.dimensions.map((d,i)=>`<div class="pct"><span>${d}</span><div class="bar"><i style="width:${P.vector[i]*10}%"></i></div><b>${P.vector[i]}</b></div>`).join("");
+ $("jobs").innerHTML=(a<20?`<p class="mut">Hozircha ma'lumot kam, natija taxminiy. Kamida bitta manbani ulang.</p>`:"")+P.map.slice(0,5).map(j=>`<div class="job" data-id="${j.id}" style="cursor:pointer"><div class="row"><b>${esc(j.title)}</b><b>${Math.round(j.match)}%</b></div><div class="bar"><i style="width:${j.match}%"></i></div><div class="mut">${esc(j.category)} · oraliq ${j.low}-${j.high}% · ishonch: ${j.confidence}</div></div>`).join("")+(P.explore.length&&a>=20?`<p class="mut">Boshqa sohadan ham ko'ring: ${P.explore.map(j=>`<a href="#card" data-x="${j.id}">${esc(j.title)}</a>`).join(", ")}</p>`:"")+`<p class="mut">${esc(P.note)}</p>`;
+ $("iq").textContent=P.iq_estimate?"~"+P.iq_estimate:"?";$("iqn").textContent=P.iq_estimate?"Yo'naltiruvchi baho, ilmiy IQ test emas.":"Mantiq testini yeching";
+ $("pct").innerHTML=P.dimensions.map((d,i)=>`<div class="pct"><span>${d}</span><div class="bar"><i style="width:${P.known[i]?P.vector[i]*10:0}%"></i></div><b>${P.known[i]?P.vector[i]:"?"}</b></div>`).join("");
  panel()}
 function drawMap(name){
- const c=350,a=P.accuracy,fog=.25+a/100*.75,pos={},top=new Set(P.map.slice(0,6).map(j=>j.id));
- let s=CATS.map((k,i)=>{const a0=(i*40-20-90)*Math.PI/180,a1=a0+40*Math.PI/180,R=340,lx=c+Math.cos(a0+.35)*318,ly=c+Math.sin(a0+.35)*318;
-  return`<path d="M${c} ${c}L${c+Math.cos(a0)*R} ${c+Math.sin(a0)*R}A${R} ${R} 0 0 1 ${c+Math.cos(a1)*R} ${c+Math.sin(a1)*R}z" fill="${COL[k]}" fill-opacity=".13"/><text x="${lx}" y="${ly}" fill="#c9d2ea" font-size="14" font-weight="700" text-anchor="middle">${k}</text>`}).join("");
+ const c=350,a=P.accuracy,fog=.25+a/100*.75,pos={},top=new Set(P.map.slice(0,6).map(j=>j.id)),shown=P.map.filter((j,i)=>i<26||j.id===sel),W=360/CATS.length;
+ let s=CATS.map((k,i)=>{const a0=(i*W-W/2-90)*Math.PI/180,a1=a0+W*Math.PI/180,R=340,lx=c+Math.cos((a0+a1)/2)*318,ly=c+Math.sin((a0+a1)/2)*318;
+  return`<path d="M${c} ${c}L${c+Math.cos(a0)*R} ${c+Math.sin(a0)*R}A${R} ${R} 0 0 1 ${c+Math.cos(a1)*R} ${c+Math.sin(a1)*R}z" fill="${COL[k]}" fill-opacity=".13"/><text x="${lx}" y="${ly}" fill="#c9d2ea" font-size="12" font-weight="700" text-anchor="middle">${k}</text>`}).join("");
  s+=[[110,"Juda yaqin"],[200,"O'rta"],[290,"Uzoq"]].map(([r,t])=>`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#ffffff30" stroke-dasharray="4 6"/><text x="${c+4}" y="${c-r-5}" fill="#9aa6c4" font-size="12">${t}</text>`).join("");
- CATS.forEach((k,i)=>{const L=P.map.filter(j=>j.category===k).sort((x,y)=>x.id-y.id);L.forEach((j,n)=>{const ang=(i*40-90+(n-(L.length-1)/2)*11)*Math.PI/180,r=62+j.distance*250;pos[j.id]=[c+Math.cos(ang)*r,c+Math.sin(ang)*r,r]})});
+ CATS.forEach((k,i)=>{const L=shown.filter(j=>j.category===k).sort((x,y)=>x.id-y.id);L.forEach((j,n)=>{const ang=(i*W-90+(n-(L.length-1)/2)*Math.min(11,W/L.length))*Math.PI/180,r=62+j.distance*250;pos[j.id]=[c+Math.cos(ang)*r,c+Math.sin(ang)*r,r]})});
  s+=P.map.slice(0,3).filter(j=>pos[j.id]).map(j=>`<line x1="${c}" y1="${c}" x2="${pos[j.id][0]}" y2="${pos[j.id][1]}" stroke="#e0115f" stroke-width="2" stroke-dasharray="2 5"/>`).join("");
- s+=P.map.filter(j=>pos[j.id]).map(j=>{const[x,y,r]=pos[j.id],sz=.9+Math.min(1,j.probability/25)*.6,t=esc(j.title.length>18?j.title.slice(0,17)+"…":j.title);
-  return`<g class="n${sel===j.id?" sel":""}" data-id="${j.id}" tabindex="0" role="button" aria-label="${esc(j.title)}, ${fmt(j.probability)}" transform="translate(${x} ${y})" opacity="${r>200?fog:1}"><circle class="b" r="${22*sz}" fill="${COL[j.category]||"#888"}" stroke="#0b1f4b" stroke-width="3"/><g transform="scale(${sz})">${fig(j.category)}</g>${top.has(j.id)||sel===j.id?`<rect x="-60" y="${24*sz+3}" width="120" height="34" rx="8" fill="#0b1f4bdd"/><text y="${24*sz+17}" fill="#fff" font-size="12" text-anchor="middle">${t}</text><text y="${24*sz+32}" fill="#ff8fb7" font-size="12" font-weight="700" text-anchor="middle">${fmt(j.probability)}</text>`:""}</g>`}).join("");
+ s+=P.map.filter(j=>pos[j.id]).map(j=>{const[x,y,r]=pos[j.id],sz=.8+Math.max(0,j.match-50)/50*.7,t=esc(j.title.length>18?j.title.slice(0,17)+"…":j.title);
+  return`<g class="n${sel===j.id?" sel":""}" data-id="${j.id}" tabindex="0" role="button" aria-label="${esc(j.title)}, moslik ${Math.round(j.match)}%" transform="translate(${x} ${y})" opacity="${r>200?fog:1}"><circle class="b" r="${22*sz}" fill="${COL[j.category]||"#888"}" stroke="#0b1f4b" stroke-width="3"/><g transform="scale(${sz})">${fig(j.category)}</g>${top.has(j.id)||sel===j.id?`<rect x="-60" y="${24*sz+3}" width="120" height="34" rx="8" fill="#0b1f4bdd"/><text y="${24*sz+17}" fill="#fff" font-size="12" text-anchor="middle">${t}</text><text y="${24*sz+32}" fill="#ff8fb7" font-size="12" font-weight="700" text-anchor="middle">${Math.round(j.match)}%</text>`:""}</g>`}).join("");
  s+=`<circle class="pulse" cx="${c}" cy="${c}" r="46" fill="none" stroke="#e0115f" stroke-width="3"/><circle cx="${c}" cy="${c}" r="44" fill="#e0115f" stroke="#fff" stroke-width="4"/><text x="${c}" y="${c+12}" fill="#fff" font-size="34" font-weight="900" text-anchor="middle">${esc((name.trim()[0]||"?").toUpperCase())}</text><text x="${c}" y="${c+64}" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Siz</text>`;
  $("map").innerHTML=s}
 async function card(){
- const j=await api(`professions/${sel}/card/`),sal=j.salary.max?`${j.salary.min}-${j.salary.max}`:"cheklanmagan";
+ const j=await api(`professions/${sel}/card/`),sal=j.salary.max?`${j.salary.min}-${j.salary.max}`:j.salary.max===0?"cheklanmagan":"—";
  $("card").innerHTML=`<svg class="pic" viewBox="-60 -30 120 60" style="background:${COL[j.category]}22"><circle r="26" fill="${COL[j.category]}" opacity=".25"/><g transform="scale(1.6)">${fig(j.category)}</g></svg>
  <h2>${esc(j.title)}</h2><span class="lg" style="background:${COL[j.category]}">${esc(j.category)}</span>
- <div class="stats"><div><b>${fmt(j.probability)}</b><span>ehtimol</span></div><div><b>${sal}</b><span>${j.salary.max?"mln so'm/oy":"daromad"}</span></div><div><b>~${j.months_to_learn} oy</b><span>hozirgi holatdan</span></div></div>
- <h3>Nimani kuchaytirsangiz yaqinlashadi</h3>${j.upgrades.length?j.upgrades.map(u=>`<div class="row"><span>${esc(u.dimension)} +${u.points} ball</span><b style="color:var(--ac)">+${u.probability_gain}% ehtimol</b></div>`).join(""):`<p class="mut">Ko'nikmalaringiz bu kasb shakliga mos. Endi amaliyot va portfolio kerak.</p>`}
- <div class="mut" style="margin:6px 0 12px">O'rganish: ${esc(j.skills)}</div>
+ <div class="stats"><div><b>${Math.round(j.match)}%</b><span>moslik (${j.low}-${j.high}%)</span></div><div><b>${sal}</b><span>${j.salary.max?"mln so'm/oy":j.salary.max===0?"daromad":"maosh ma'lumoti yo'q"}</span></div><div><b>~${j.months_to_learn} oy</b><span>hozirgi holatdan</span></div></div>
+ ${j.why.length?`<h3>Nega bu kasb</h3>${j.why.map(w=>`<p style="margin:4px 0">${esc(w)}</p>`).join("")}`:""}
+ <h3>Nimani kuchaytirsangiz yaqinlashadi</h3>${j.upgrades.length?j.upgrades.map(u=>`<div class="row"><span>${esc(u.dimension)} +${u.points} ball</span><b style="color:var(--ac)">+${u.match_gain}% moslik</b></div>`).join(""):!j.abilities_known?`<p class="mut">Buni aytish uchun mantiq testi yoki baholar kerak.</p>`:`<p class="mut">Ko'nikmalaringiz bu kasb shakliga mos. Endi amaliyot va portfolio kerak.</p>`}
+ <div class="mut" style="margin:6px 0 12px">O'rganish: ${esc(j.missing_skills.join(", ")||"asosiy ko'nikmalar sizda bor")}</div>
  <h3>Kasb reytingi <span class="lg" style="background:${LIGC[j.league]}">${j.league}</span></h3>
  <div class="mut">Balingiz ${j.points}/1000.${j.percentile!=null?` ${j.ranked_users} kishi ichida ${j.percentile}% idan yuqorisiz.`:""}</div>
  <ol class="lb">${j.leaderboard.map((b,i)=>`<li class="${b.me?"me":""}"><span>${i+1}. ${esc(b.name)}</span><span>${b.points}</span></li>`).join("")}</ol>
@@ -166,31 +166,37 @@ async function offer(){const o=(await api("offers/next/")).offer;if(!o)return;
 function panel(){const o=open,PN=$("panel");let h="";const sl=(k,i,t,lo,hi,st,v,u="")=>`<div class="row"><label for="${k}${i}">${esc(t)}</label><b>${v}${u}</b></div><input type="range" id="${k}${i}" min="${lo}" max="${hi}" step="${st}" value="${v}" data-k="${k}" data-i="${i}">`;
  const fin=`<label class="mut" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="consent" checked style="width:20px;height:20px"> Ushbu ma'lumotdan profilim uchun foydalanishga roziman</label><button class="cta" data-fin="${o}">Profilga qo'shish</button>`+(P.connected.includes(o)?` <button class="opt" data-del="${o}">Manbani o'chirish</button>`:"");
  if(o==="iq")h=`<h2>Mini IQ testi</h2>`+CFG.iq.map((q,i)=>`<p><b>${i+1}.</b> ${esc(q.question)}</p>`+q.options.map((x,j)=>`<button class="opt${inp.iq[i]===j?" like":""}" data-k="iq" data-i="${i}" data-j="${j}">${esc(x)}</button>`).join("")).join("");
- if(o==="interests")h=`<h2>Qiziqishlar</h2><p class="mut">Bir marta bosing: yoqadi, ikki marta: yoqmaydi.</p>`+CFG.interests.map((t,i)=>`<button class="opt${inp.interests[i]===1?" like":inp.interests[i]===0?" no":""}" data-k="interests" data-i="${i}">${esc(t)}</button>`).join("");
+ if(o==="riasec"){const n=IT?.answered||0,done=IT&&IT.done;h=`<h2>Qiziqishlar testi</h2>`+(done?`<p><b>Test tugadi: ${n} ta javob.</b> ${IT.quality==="ok"?"":"Javoblar bir-biriga zid yoki bir xil chiqdi, natijaga kamroq ishonamiz. Qayta topshirish mumkin."}</p><p class="mut">${IT.interests?IT.interests.scores.map(x=>esc(x.name)+" "+x.score).join(" · "):""}</p>`:IT?`<div class="bar"><i style="width:${Math.min(100,n/IT.max*100)}%"></i></div><p class="mut">${n+1}-savol, ko'pi bilan ${IT.max} ta. Bu gap sizga qanchalik mos?</p><p style="font-size:20px"><b>${esc(IT.item.text)}</b></p>${["Umuman mos emas","Mos emas","Bilmayman","Mos","Juda mos"].map((t,i)=>`<button class="opt" data-k="riasec" data-i="${i+1}">${t}</button>`).join("")}`:`<p class="mut">Yuklanmoqda…</p>`)+(n?` <button class="opt" data-re="1">Boshidan boshlash</button>`:"");if(!IT)ask()}
+ if(o==="cv"){const k=inp.cv.skills;h=`<h2>CV va ko'nikmalar</h2><p class="mut">Ish joylari, lavozim va ko'nikmalarni yozing yoki CV matnini joylang. Matn saqlanmaydi, faqat topilgan ko'nikmalar.</p><textarea id="cvt" aria-label="CV matni" rows="6" style="width:100%;font:inherit;padding:10px;border-radius:10px">${esc(inp.cv.text)}</textarea>`+(P.connected.includes("cv")?`<p>Topildi (ortiqchasini bosib olib tashlang):</p>${P.skill_ids.map((x,i)=>`<button class="opt like" data-rm="${x}">${esc(P.skills[i])} ×</button>`).join("")||"<p class='mut'>Tanish ko'nikma topilmadi.</p>"}`:"")}
  if(o==="apps")h=`<h2>Ilovalardan foydalanish (soat/kun)</h2><p class="mut">Telefoningizdagi Screen Time yoki Digital Wellbeing'dan ko'chiring.</p>`+CFG.apps.map((t,i)=>sl("apps",i,t,0,8,.5,inp.apps[i]??0," soat")).join("");
  if(o==="fitness")h=`<h2>Sport gadjeti</h2><p class="mut">Google Fit, Apple Health yoki Mi Fitness ko'rsatkichlari.</p>`+CFG.fitness.map((f,i)=>sl("fitness",i,f.label,f.min,f.max,i?1:.5,inp.fitness[i])).join("");
  if(o==="grades")h=`<h2>Baholar (2-5)</h2>`+CFG.grades.map((t,i)=>sl("grades",i,t,2,5,1,inp.grades[i])).join("");
- if(PN.dataset.o!==o||document.activeElement?.type!=="range"){PN.innerHTML=h+fin;PN.dataset.o=o}}
-function payload(k){if(k==="iq")return CFG.iq.map((_,i)=>inp.iq[i]??null);if(k==="interests")return CFG.interests.map((_,i)=>inp.interests[i]??null);if(k==="apps")return CFG.apps.map((_,i)=>inp.apps[i]??0);return inp[k]}
+ if(PN.dataset.o!==o||!["range","textarea"].includes(document.activeElement?.type)){PN.innerHTML=h+(o==="riasec"&&!(IT&&IT.done)&&!P.connected.includes(o)?"":fin);PN.dataset.o=o}}
+async function ask(){try{IT=await api("interest-test/","POST",{answers:inp.riasec});if(open==="riasec")PN_refresh()}catch(e){err(e)}}
+async function send(k,data){P=await api(`sources/${k}/`,"POST",{consent:$("consent").checked,data});if(!picked)sel=P.map[0].id}
+function payload(k){if(k==="iq")return CFG.iq.map((_,i)=>inp.iq[i]??null);if(k==="cv")return{text:inp.cv.text};if(k==="apps")return CFG.apps.map((_,i)=>inp.apps[i]??0);return inp[k]}
 $("panel").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.fin){try{P=await api(`sources/${b.dataset.fin}/`,"POST",{consent:$("consent").checked,data:payload(b.dataset.fin)});open=P.next_source||open;render();card();offer()}catch(x){err(x)}return}
+ if(b.dataset.fin){try{await send(b.dataset.fin,payload(b.dataset.fin));if(b.dataset.fin!=="cv")open=P.next_source||open;$("panel").dataset.o="";render();card();offer()}catch(x){err(x)}return}
  if(b.dataset.del){await api(`sources/${b.dataset.del}/`,"DELETE");await load();return}
- const k=b.dataset.k,i=+b.dataset.i;if(k==="iq")inp.iq[i]=+b.dataset.j;if(k==="interests")inp.interests[i]=inp.interests[i]===1?0:inp.interests[i]===0?undefined:1;PN_refresh()});
+ if(b.dataset.re){inp.riasec={};IT=null;PN_refresh();return}
+ if(b.dataset.rm){try{await send("cv",{skills:P.skill_ids.filter(x=>x!==b.dataset.rm)});$("panel").dataset.o="";render();card()}catch(x){err(x)}return}
+ const k=b.dataset.k,i=+b.dataset.i;if(k==="riasec"){$("panel").querySelectorAll("button").forEach(x=>x.disabled=true);inp.riasec[IT.item.id]=i;return ask()}
+ if(k==="iq")inp.iq[i]=+b.dataset.j;PN_refresh()});
 const PN_refresh=()=>{$("panel").dataset.o="";panel()};
-$("panel").addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(!k)return;inp[k][+t.dataset.i]=+t.value;t.previousElementSibling.lastElementChild.textContent=t.value+(k==="apps"?" soat":"")});
+$("panel").addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(t.id==="cvt"){inp.cv.text=t.value;return}if(!k)return;inp[k][+t.dataset.i]=+t.value;t.previousElementSibling.lastElementChild.textContent=t.value+(k==="apps"?" soat":"")});
 $("src").addEventListener("click",e=>{const b=e.target.closest(".s");if(b){open=b.dataset.s;render()}});
 $("nextBtn").addEventListener("click",e=>{if(e.target.dataset.s){open=e.target.dataset.s;render()}$("panel").scrollIntoView({behavior:"smooth"})});
-const pick=id=>{sel=+id;drawMap($("name").value||"Siz");card();if(innerWidth<980)$("card").scrollIntoView({behavior:"smooth"})};
+const pick=id=>{sel=+id;picked=true;drawMap($("name").value||"Siz");card();if(innerWidth<980)$("card").scrollIntoView({behavior:"smooth"})};
 $("map").addEventListener("click",e=>{const n=e.target.closest(".n");n&&pick(n.dataset.id)});
 $("map").addEventListener("keydown",e=>{const n=e.target.closest(".n");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(n.dataset.id)}});
-$("jobs").addEventListener("click",e=>{const n=e.target.closest(".job");n&&pick(n.dataset.id)});
+$("jobs").addEventListener("click",e=>{const x=e.target.closest("[data-x]"),n=e.target.closest(".job");if(x){e.preventDefault();pick(x.dataset.x)}else n&&pick(n.dataset.id)});
 $("card").addEventListener("click",async e=>{if(e.target.id!=="hire")return;const me=await api("users/me/");await api("users/me/","PATCH",{visible_to_companies:!me.visible_to_companies});card()});
 $("offer").addEventListener("click",async e=>{const b=e.target.closest("[data-of]");if(!b)return;if(b.dataset.of!=="0"){await api(`offers/${b.dataset.of}/apply/`,"POST");$("offer").innerHTML='<div class="of"><div><b>Arizangiz yuborildi.</b> Kompaniya profilingizni ko\'radi.</div></div>'}else $("offer").innerHTML=""});
 let nt;$("name").addEventListener("input",e=>{drawMap(e.target.value);clearTimeout(nt);nt=setTimeout(()=>api("users/me/","PATCH",{full_name:e.target.value}),600)});
 $("demo").innerHTML=Object.keys(DEMO).map(k=>`<button class="chip" data-u="${DEMO[k]}">${k}</button>`).join("")+`<button class="chip" data-u="">Mening profilim</button>`;
 $("demo").addEventListener("click",async e=>{const b=e.target.closest(".chip");if(!b)return;
  try{if(b.dataset.u)save((await api("auth/login/","POST",{username:b.dataset.u,password:"demo12345"})).token);else{try{localStorage.removeItem("cp_token")}catch(x){}token=null;await auth()}
- const me=await api("users/me/");$("name").value=me.full_name||"Mening profilim";document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));sel=null;$("offer").innerHTML="";await load()}catch(x){err(x)}});
+ const me=await api("users/me/");$("name").value=me.full_name||"Mening profilim";document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));sel=null;picked=false;IT=null;inp.riasec={};inp.cv={text:"",skills:null};$("offer").innerHTML="";await load()}catch(x){err(x)}});
 (async()=>{try{CFG=await api("sources/");await auth();const me=await api("users/me/");$("name").value=me.full_name||"Mening profilim";await load()}catch(e){err(e)}})();
 }
 </script>
