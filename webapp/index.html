@@ -548,6 +548,7 @@ $("q").addEventListener("input",e=>{st.q=e.target.value;render()});
  const up=e=>{pt.delete(e.pointerId);if(pt.size<2)d0=0;if(!pt.size){p=null;$("map").style.transition="";if(Z.z<=1)Z={z:1,x:0,y:0},ap()}};addEventListener("pointerup",up);addEventListener("pointercancel",up)}
 {const h=$("sh");let y0=null,dy=0;h.addEventListener("touchstart",e=>{if(h.scrollTop<=0)y0=e.touches[0].clientY},{passive:true});h.addEventListener("touchmove",e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);h.style.transition="none";h.style.transform=`translateY(${dy}px)`},{passive:true});h.addEventListener("touchend",()=>{h.style.transition=h.style.transform="";if(dy>110)$("sheet").classList.remove("on");y0=null;dy=0})}
 addEventListener("keydown",e=>{if(e.key=="Escape")$("sheet").classList.remove("on")});
+delete st.cv;delete st.ria;// left by the earlier prototype, including the CV text
 if(!st.cc)st.cc=guessCC();theme();
 (async()=>{try{await auth();CFG=await api("sources/");CFG.skills.forEach(k=>SKN[k.id]=[k.uz,k.ru,k.en]);(await api("professions/")).forEach(j=>J[j.id]=j);sync(await api("profile/"))}catch(e){return err(e)}
  go(st.tab);trN(document.body);if(!st.ans||Array.isArray(st.ans))onb(0)})();
