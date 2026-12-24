@@ -10,6 +10,10 @@ python manage.py runserver        # http://127.0.0.1:8000  admin: /admin
 python manage.py test
 ```
 
+Ilova: `webapp/index.html` (`/` manzilida, eski panel `/panel/` da). Bosh algoritm Python'da; `webapp/engine.js` uning
+nusxasi va faqat serversiz namuna uchun: `python manage.py build_app careerpath.html` bitta mustaqil HTML fayl yasaydi.
+Python algoritmi o'zgarsa, `engine.js` ham o'zgarishi kerak, `prediction/test_webapp.py` ikkalasini solishtiradi (node kerak).
+
 API (Token auth):
 - `POST /api/auth/register|login|telegram|guest/`, `GET|PATCH /api/users/me/` (`visible_to_companies` = kompaniyalarga rozilik)
 - `POST /api/interest-test/ {"answers":{"R1":4},"lang":"uz|ru|en"}` moslashuvchan qiziqishlar testi: keyingi savolni qaytaradi, hech narsa saqlamaydi

@@ -58,7 +58,10 @@ def career_map(p, profs=None):
                       "probability": round(sim["first"] * 100, 2), "top5": round(sim["top5"] * 100),
                       "confidence": E.confidence(sim["top5"]), "points": E.points(m),
                       # 0 = centre of the map, 1 = outer edge
-                      "distance": round(min(1.0, (100 - m) / 80), 3)})
+                      "distance": round(min(1.0, (100 - m) / 80), 3),
+                      "months": E.months_to_learn(p, t, prof.learn_months),
+                      "coverage": round(K.coverage(p.skills or [], t.skills) * 100),
+                      "missing": [s for s in t.skills if s not in (p.skills or [])]})
     items.sort(key=lambda x: (-x["match"], -x["top5"]))
     fields = {}
     for it in items:
@@ -127,6 +130,18 @@ def reasons(p, t):
     return parts, why
 
 
+def reason_codes(p, t):
+    """The same reasons as data, so the app can phrase them in the person's language."""
+    wi, wa, ws = E.weights(p)
+    ui = E.utilities(p, t)[0]
+    shared = [c for c in t.code if p.interests[R.RIASEC.index(c)] > 0.3]
+    level = "match" if shared and ui > 0.2 else "low" if ui < 0 else "partial"
+    return {"interest": level if wi > 0.01 else None, "types": shared if wi > 0.01 and level == "match" else [],
+            "abilities": [d for d, (a, i) in enumerate(zip(p.abilities, t.ideal))
+                          if wa > 0.01 and i >= 7 and a >= i - 1 and a >= 6],
+            "skills": [s for s in t.skills if s in p.skills] if ws > 0.01 else []}
+
+
 def profession_card(profession, student, p=None):
     p = p or load_profile(student)[0]
     items, _ = career_map(p)
@@ -144,7 +159,7 @@ def profession_card(profession, student, p=None):
         **row, "description": profession.description, "skills": profession.skills or ", ".join(skill_names(t.skills)),
         "course_url": profession.course_url, "job_zone": profession.job_zone, "holland": profession.holland,
         "salary": {"min": profession.salary_min, "max": profession.salary_max, "unit": "mln so'm/oy"},
-        "parts": parts, "why": why, "missing_skills": skill_names(missing),
+        "parts": parts, "why": why, "reasons": reason_codes(p, t), "missing_skills": skill_names(missing),
         "months_to_learn": E.months_to_learn(p, t, profession.learn_months),
         "gap": dict(zip(E.DIMENSIONS, E.known_gap(p, t))),
         "abilities_known": any(E.known(p)), "upgrades": E.upgrades(p, t),
